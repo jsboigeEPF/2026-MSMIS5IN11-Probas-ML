@@ -20,8 +20,8 @@ Both parts are aligned only through section 12 of `Architecture.md`
 
 | ID | Task | File(s) to fill | Status | Validation criteria |
 |---|---|---|---|---|
-| P1.1 | Inspect PUBHEALTH TSV files and evidence documents | `README.md` (limites), `tests/test_data.py` | [ ] | Columns, formats, IDs, associations and data limitations documented |
-| P1.2 | Load and preprocess `.txt` documents | `src/ingestion/document_loader.py` | [ ] | Files and metadata loaded; missing/empty files handled |
+| P1.1 | Inspect PUBHEALTH TSV files and evidence documents | `README.md` (limites), `tests/test_data.py` | [x] | Columns, formats, IDs, associations and data limitations documented |
+| P1.2 | Load and preprocess `.txt` documents | `src/ingestion/document_loader.py` | [x] | Files and metadata loaded; missing/empty files handled |
 | P1.3 | Split documents into chunks | `src/ingestion/indexer.py`, `src/config.py` | [ ] | Configurable chunking; unique IDs and source metadata preserved |
 | P1.4 | Generate embeddings | `src/retrieval/embedder.py` | [ ] | `BAAI/bge-small-en-v1.5` works for documents and queries |
 | P1.5 | Build persistent ChromaDB index | `src/retrieval/vector_store.py`, `src/ingestion/indexer.py` | [ ] | Index can be saved, loaded and searched |
@@ -80,7 +80,7 @@ Both parts are aligned only through section 12 of `Architecture.md`
 
 | Part | Réalisé | En cours | En attente |
 |---|---:|---:|---:|
-| Part 1 | 0 | 0 | 9 |
+| Part 1 | 2 | 0 | 7 |
 | Part 2 | 0 | 0 | 9 |
 | Cross-part | 1 | 0 | 1 |
 
@@ -95,3 +95,6 @@ Add one line per entry, newest at the bottom. Types: `Available` (something is r
 | | | | |
 
 | 2026-12-07 | Part 1 | Available | C.0 done: stubs importable. search() returns STUB chunks (filename="STUB"); load_claims(split, with_labels=False) is real. |
+| 2026-12-08 | Part 1 | Finding | P1.1 done: valid rows 9804/1214/1233; only 63 test claims have evidence docs (403 train, 44 dev); 5 orphan doc IDs. load_claims drops leaky columns by default. |
+
+| 2026-12-08 | Part 1 | Finding | P1.2 done: load_documents() returns DataFrame (document_id, claim_id, doc_index, filename, text). 4194 docs loaded, 6 empty skipped. Texts are raw web pages with boilerplate, no title/url (None). Very uneven lengths (median ~3.3k chars, max ~14.5M): chunking must cap size. |

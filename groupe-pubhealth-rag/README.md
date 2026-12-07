@@ -154,6 +154,7 @@ Les tests de recherche, de génération et de vérification des citations seront
 
 - **Colonnes :** `claim_id`, `claim`, `date_published`, `explanation`, `fact_checkers`, `main_text`, `sources`, `label`, `subjects`. `test.tsv` contient en plus un index parasite `Unnamed: 0`, ignoré.
 - **Lignes parasites :** les TSV contiennent des fragments de champs longs. Nous gardons uniquement les lignes dont `label` ∈ {`true`, `false`, `mixture`, `unproven`} et dont `claim_id` est numérique (lu comme texte).
+- - **Documents de preuves :** 4 194 documents chargés sur 4 200 (6 fichiers vides écartés). Les textes sont des pages web brutes (menus et éléments de navigation inclus), sans titre ni URL séparés. Leur longueur est très inégale (médiane d'environ 3 300 caractères, maximum d'environ 14,5 millions).
 
 | Split | Lignes lues | Lignes valides | Écartées | Claims avec documents |
 |---|---:|---:|---:|---:|
