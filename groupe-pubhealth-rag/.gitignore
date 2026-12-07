@@ -1,0 +1,6 @@
+data/pubhealth/
+data/sources/
+storage/
+.venv/
+.env
+__pycache__/
