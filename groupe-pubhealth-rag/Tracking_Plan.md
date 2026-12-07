@@ -7,7 +7,7 @@ The project is divided into two parts, done **in parallel** by two people.
 Both parts are aligned only through section 12 of `Architecture.md`
 (interface contract) and the handoff log at the end of this file.
 
-**Owners:** Part 1 = _[name A]_, Part 2 = _[name B]_ (fill in).
+**Owners:** Part 1 = Juliana PATINO GIRALDO, Part 2 = Caroline LIN.
 
 **Statuses:**
 - [ ] En attente
@@ -54,7 +54,7 @@ Both parts are aligned only through section 12 of `Architecture.md`
 
 | ID | Task | File(s) to fill | Status | Validation criteria |
 |---|---|---|---|---|
-| C.0 | Create contract stubs | `src/retrieval/types.py`, `src/retrieval/hybrid_search.py` (stub `search`), `src/ingestion/document_loader.py` (stub `load_claims`), `src/ingestion/indexer.py` (stub `build_index`) | [ ] | Importable; signatures match section 12 of `Architecture.md`; stub chunks have `filename="STUB"`. Done first, by Part 1 owner. |
+| C.0 | Create contract stubs | `src/retrieval/types.py`, `src/retrieval/hybrid_search.py` (stub `search`), `src/ingestion/document_loader.py` (stub `load_claims`), `src/ingestion/indexer.py` (stub `build_index`) | [x] | Importable; signatures match section 12 of `Architecture.md`; stub chunks have `filename="STUB"`. Done first, by Part 1 owner. |
 | C.1 | Integration: replace stubs with real code | `src/retrieval/hybrid_search.py`, `src/ingestion/document_loader.py`, `src/ingestion/indexer.py` | [ ] | Requires P1.7 and P2.4 done. `baseline` and `rag` run end to end on 5 test claims with no `STUB` chunk. Done by whoever finishes second. |
 
 # Agent Working Rules
@@ -82,7 +82,7 @@ Both parts are aligned only through section 12 of `Architecture.md`
 |---|---:|---:|---:|
 | Part 1 | 0 | 0 | 9 |
 | Part 2 | 0 | 0 | 9 |
-| Cross-part | 0 | 0 | 2 |
+| Cross-part | 1 | 0 | 1 |
 
 **The agent must keep this summary synchronized with task statuses.**
 
@@ -93,3 +93,5 @@ Add one line per entry, newest at the bottom. Types: `Available` (something is r
 | Date | From | Type | Message |
 |---|---|---|---|
 | | | | |
+
+| 2026-12-07 | Part 1 | Available | C.0 done: stubs importable. search() returns STUB chunks (filename="STUB"); load_claims(split, with_labels=False) is real. |
