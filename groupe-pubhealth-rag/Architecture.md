@@ -2,321 +2,432 @@
 
 ## 1. Mission
 
-Application Python qui classe des claims de santé du dataset PUBHEALTH et compare :
+Build a Python application that classifies health claims using PUBHEALTH
+and compares:
 
-1. **Baseline LLM** : claim envoyé à un LLM sans document récupéré.
-2. **RAG hybride** : claim + passages récupérés dans le corpus de preuves PUBHEALTH.
+1. **LLM baseline**: claim sent to an LLM without retrieved documents.
+2. **Hybrid RAG**: claim + evidence passages retrieved from PUBHEALTH.
 
-Les résultats BERT/SciBERT de l'article de référence (Kotonya & Toni, EMNLP 2020)
-servent uniquement de baseline supervisé externe. Ces modèles ne sont ni
-réimplémentés ni réentraînés.
+Use published BERT/SciBERT results from the reference paper only as
+external baselines. Do not train or reimplement these models.
 
-L'application doit être simple, modulaire, reproductible et exécutable
-depuis la racine du projet `groupe-pubhealth-rag/`.
+The application must be simple, modular, reproducible and runnable from
+the repository root.
 
-## 2. Données et règles
+## 2. Scope and data rules
 
-### 2.1 Fichiers
+- Use **PUBHEALTH only**.
+- Use `data/PUBHEALTH_EVIDENCE_DOCS/` as the RAG document corpus.
+- Read `train.tsv`, `dev.tsv` and `test.tsv` from `data/`.
+- Use the four PUBHEALTH labels: `true`, `false`, `mixture`, `unproven`.
+- Do not send reference labels, fact-checker explanations, `main_text`
+  or gold answers to either LLM pipeline.
+- Use test labels only after predictions have been generated, for evaluation.
+- Preserve source document IDs, filenames and URLs when available.
+  Never invent metadata.
+- Evidence documents may be associated with particular claims. Inspect
+  their naming and metadata, document this limitation, and do not claim
+  that the corpus is independent of the benchmark.
 
-- `data/pubhealth/train.tsv`, `dev.tsv`, `test.tsv`
-- `data/sources/PUBHEALTH_EVIDENCE_DOCS/doc_<CLAIM_ID>_<N>.txt` (4200 fichiers, un seul niveau)
-- Données transformées : `data/processed/` (les fichiers bruts ne sont jamais modifiés)
+## 3. End-to-end workflow
 
-### 2.2 Colonnes réelles des TSV (validées en P1.1)
+### 3.1 Document indexing
 
-`claim_id`, `claim`, `date_published`, `explanation`, `fact_checkers`,
-`main_text`, `sources`, `label`, `subjects`.
-`test.tsv` contient en plus `Unnamed: 0` (index parasite, ignoré) et **possède bien une colonne `label`**.
-
-### 2.3 Règle de lecture et de filtrage
-
-Les TSV contiennent des lignes parasites (fragments de champs longs).
-Règle appliquée à train, dev et test :
-
-1. lire `claim_id` comme **texte** ;
-2. conserver une ligne seulement si `label` ∈ {`true`, `false`, `mixture`, `unproven`}
-   **et** `claim_id` est numérique ;
-3. enregistrer le nombre de lignes écartées par split.
-
-Résultats validés :
-
-| Split | Lignes valides | Attendu (énoncé) | Claims avec documents |
-|---|---:|---:|---:|
-| train | 9804 | 9817 | 403 |
-| dev | 1214 | 1227 | 44 |
-| test | 1233 | 1235 | 63 |
-
-28 lignes écartées au total (13 train, 13 dev, 2 test). Aucun `claim_id` dupliqué après filtrage.
-
-### 2.4 Lien claim ↔ documents
-
-- Fichier : `doc_<CLAIM_ID>_<N>.txt` avec `CLAIM_ID` sur **5 chiffres** (`str(claim_id).zfill(5)`).
-- `<N>` est l'indice du document pour ce claim. Il ne commence pas toujours à 00.
-- Le corpus couvre **515 identifiants** de claims, soit ~5 % des claims.
-  510 correspondent à des lignes valides des splits ; **5 sont à examiner**
-  (claims écartés par le filtre ou documents orphelins).
-
-### 2.5 Règles anti-fuite
-
-- Ne jamais envoyer au LLM : labels, `explanation`, `main_text`, `sources` du dataset.
-- Les labels de test servent uniquement au calcul des métriques, après les prédictions.
-- Les documents sont rattachés à des claims précis, **y compris des claims de test** :
-  le corpus n'est pas indépendant du benchmark. Cette limite doit figurer dans le rapport.
-- Ne jamais inventer de métadonnée (titre, URL, auteur) absente des données.
-
-## 3. Protocole d'évaluation (à confirmer)
-
-Constat : seuls **63 des 1233 claims de test** ont des documents associés.
-
-Le protocole d'évaluation vise à limiter le risque de fuite d'information (data leakage) entre les documents de preuve et les claims du jeu de test.
-
-Constat :
-
-Parmi les 1233 claims du test, seuls 63 disposent de documents de preuve associés dans le corpus PUBHEALTH_EVIDENCE_DOCS.
-
-Pour évaluer correctement l'apport du RAG, plusieurs configurations seront comparées :
-
-LLM seul sur l'ensemble du jeu de test ;
-LLM seul sur le sous-ensemble des 63 claims disposant de documents ;
-RAG avec accès à tous les documents disponibles ;
-RAG avec exclusion des documents directement associés aux claims du test.
-Cette comparaison permet de distinguer :
-
-ce que le système réussit grâce à la présence de la source originale ;
-ce que le système réussit grâce à sa capacité de recherche et de raisonnement.
-Le protocole d'évaluation définitif sera validé par l'équipe avant les expériences finales.
-
-### 3.1 Deux configurations d'index
-
-| Index | Contenu | Usage |
-|---|---|---|
-| `full` | Les 4200 documents | Cas favorable : la source du claim est disponible |
-| `no_test` | Documents des claims de test retirés | Cas honnête : aucune source exacte du claim |
-
-### 3.2 Expériences
-
-| # | Système | Claims évalués | Remarque |
-|---|---|---|---|
-| E0 | BERT/SciBERT (article) | test complet | Chiffres transcrits, comparaison indicative |
-| E1 | LLM seul | 1233 (test complet) | Comparaison la plus proche du papier |
-| E2 | LLM seul | 63 (sous-ensemble) | Référence sur les mêmes claims que le RAG |
-| E3 | RAG hybride sans reranking | 63, index `full` | |
-| E4 | RAG hybride avec reranking | 63, index `full` | |
-| E5 | RAG hybride sans reranking | 63, index `no_test` | Mesure l'effet de la fuite |
-| E6 | RAG hybride avec reranking | 63, index `no_test` | |
-
-La différence E3/E4 vs E5/E6 est un résultat en soi : elle sépare ce que le système
-réussit « parce qu'il a la source » de ce qu'il réussit en raisonnant.
-Sur les 1170 claims restants sans document propre, la bonne réponse du RAG est
-l'abstention ; on peut mesurer le taux d'abstention du RAG sur un échantillon
-de ces claims **(à confirmer)**.
-
-### 3.3 Limites à écrire dans le rapport
-
-- 63 claims : échantillon petit, résultats bruités, très peu de `unproven`.
-- Classes déséquilibrées (unproven ≈ 3 %) : l'accuracy seule est trompeuse.
-- Comparaison avec l'article indicative si splits, filtrage ou protocole diffèrent.
-
-## 4. Flux de travail
-
-### 4.1 Indexation (une seule fois, reconstruite si le corpus ou la config change)
+Run indexing once, then rebuild only when the corpus or indexing
+configuration changes.
 
 ```mermaid
 flowchart TD
-    A["data/sources/PUBHEALTH_EVIDENCE_DOCS/*.txt"] --> B["Chargement et nettoyage"]
-    B --> C["Découpage en chunks"]
-    C --> D["chunk_id + métadonnées"]
-    C --> E["Embeddings"]
-    D --> F["Index ChromaDB"]
+    A["data/PUBHEALTH_EVIDENCE_DOCS/*.txt"] --> B["Load and clean documents"]
+    B --> C["Split into chunks"]
+    C --> D["Keep chunk IDs and source metadata"]
+    C --> E["Generate embeddings"]
+    D --> F["ChromaDB vector index"]
     E --> F
-    D --> G["Index BM25"]
+    D --> G["BM25 lexical index"]
 ```
 
-Par chunk : `chunk_id` (unique, stable), `document_id`, `claim_id`, `text`, `filename`,
-et `url`/`title` si disponibles. Le champ `claim_id` permet de construire l'index `no_test`.
+For each chunk, store:
 
-Chunking initial : ~500 tokens, chevauchement 75, découpe par paragraphes
-si possible, paramètres configurables.
-Modèle d'embedding (documents et requêtes) : À sélectionner après validation de l'environnement Python et des dépendances. Première option envisagée : `BAAI/bge-small-en-v1.5.`
+- `chunk_id` (unique and stable);
+- `document_id`;
+- `text`;
+- `filename`;
+- `url` and `title`, if available.
 
-### 4.2 Vérification d'un claim
+Initial chunking parameters: about 500 tokens with 75-token overlap.
+Split on paragraph boundaries where possible. Make these values
+configurable.
+
+Use the same embedding model for document chunks and claim queries:
+`BAAI/bge-small-en-v1.5`.
+
+### 3.2 Claim verification
 
 ```mermaid
 flowchart TD
-    A["Claim"] --> B["Normalisation"]
-    B --> C["Baseline LLM seul"]
-    B --> E["RAG hybride"]
-    E --> F1["Recherche sémantique (ChromaDB)"]
-    E --> F2["Recherche lexicale (BM25)"]
-    F1 --> G["Fusion RRF"]
+    A["Health claim"] --> B["Normalize claim"]
+    B --> C["LLM-only baseline"]
+    C --> D["Baseline prediction"]
+
+    B --> E["Hybrid RAG"]
+    E --> F1["Semantic search: embeddings + ChromaDB"]
+    E --> F2["Lexical search: BM25"]
+    F1 --> G["RRF rank fusion"]
     F2 --> G
-    G --> H["Reranking optionnel"]
-    H --> I["Top passages"]
-    I --> J["LLM : claim + preuves"]
-    J --> K["JSON structuré"]
-    K --> L["Validation sortie et refs"]
-    L --> M["Vérification du support des citations"]
-    M --> N["Réponse finale ou abstention"]
-    C --> O["Évaluation"]
+    G --> H["Optional reranking"]
+    H --> I["Select top passages"]
+    I --> J["LLM: claim + evidence"]
+    J --> K["Structured JSON prediction"]
+    K --> L["Validate output and references"]
+    L --> M["Check citation support"]
+    M --> N["Final answer or abstention"]
+
+    D --> O["Evaluation"]
     N --> O
 ```
 
-Recherche hybride :
-1. top 20 via ChromaDB ; 2. top 20 via BM25 ; 3. fusion RRF ;
-4. Reranker : à déterminer après validation de l'environnement. Première option envisagée : BAAI/bge-reranker-base.
-avec `chunk_id` et métadonnées. Tous ces nombres sont configurables.
-Sans preuve utile, le système doit pouvoir s'abstenir.
+Hybrid retrieval steps:
 
-## 5. Contrat de sortie du LLM
+1. Embed the claim and retrieve the top 20 candidates from ChromaDB.
+2. Retrieve the top 20 candidates with BM25.
+3. Merge ranked lists using Reciprocal Rank Fusion (RRF).
+4. Optionally rerank the merged candidates with
+   `BAAI/bge-reranker-base`.
+5. Send the top 5 passages to the LLM, including their `chunk_id` and
+   source metadata.
 
-Même structure pour la baseline et le RAG :
+Make reranking configurable (`enabled: true/false`) so results can be
+compared with and without it. Keep retrieval counts and top-K
+configurable.
+
+If retrieval returns no useful evidence, the system must be able to
+abstain rather than generate an evidence-based verdict without evidence.
+
+## 4. LLM output contract
+
+Both pipelines must return the same JSON structure:
 
 ```json
 {
   "verdict": "mixture",
   "confidence": 0.82,
   "refs": ["chunk_001", "chunk_014"],
-  "explanation": "Explication courte fondée uniquement sur l'entrée disponible.",
+  "explanation": "Short explanation based only on the available input.",
   "abstain": false
 }
 ```
 
-- `verdict` : `true`, `false`, `mixture` ou `unproven`.
-- `confidence` : flottant entre 0 et 1, estimation du LLM, non calibrée.
-- `refs` : identifiants de chunks utilisés ; vide pour la baseline.
-- `explanation` : justification concise ; en RAG, fondée sur les passages récupérés.
-- `abstain` : booléen explicite.
+Fields:
 
-Validation Pydantic : labels inconnus, confiance invalide et sorties mal formées sont rejetés.
-Les mêmes noms de champs sont utilisés dans le schéma, les prompts, les prédictions sauvegardées et l'évaluation.
+- `verdict`: one of `true`, `false`, `mixture`, `unproven`.
+- `confidence`: float between 0 and 1; an LLM estimate, not a calibrated
+  probability.
+- `refs`: list of chunk IDs used. Empty for the LLM-only baseline.
+- `explanation`: concise justification. For RAG, it must be grounded in
+  retrieved passages.
+- `abstain`: boolean indicating that the system cannot provide a
+  sufficiently supported conclusion.
 
-**`unproven` et `abstain` sont deux notions distinctes** : `unproven` est un label
-du dataset (les preuves existent mais ne tranchent pas) ; `abstain` signifie que
-le système n'a pas assez de preuves récupérées pour conclure.
+Validate the structure with Pydantic. Reject unknown labels, invalid
+confidence values and malformed outputs. Use the same field names in
+the schema, prompts, saved predictions and evaluation code.
 
-## 6. Vérification des citations
+## 5. Citation verification
 
-1. **Validation Python** : chaque ID de `refs` doit faire partie des passages réellement fournis au LLM.
-2. **Support de la citation** : un second appel LLM juge si chaque passage cité soutient l'explication ou le verdict (booléen + courte raison).
-3. **Cohérence verdict/preuves**.
+Run verification after RAG generation:
 
-Si les références sont invalides ou non soutenues : réponse non marquée « vérifiée »,
-abstention ou **une seule** nouvelle tentative. Les résultats de vérification restent
-séparés de la prédiction d'origine. Le vérificateur est une aide, pas une preuve médicale.
+1. **Reference validation (Python):** every ID in `refs` must exist in
+   the passages actually supplied to the LLM. Reject invented or
+   unavailable IDs.
+2. **Citation support:** use a separate LLM verification call to assess
+   whether each cited passage supports the relevant explanation or
+   verdict. Return a boolean per citation and a short reason.
+3. **Verdict consistency:** check whether the explanation and verdict
+   are consistent with the retrieved evidence.
 
-## 7. Métriques
+If references are invalid or the answer is not sufficiently supported,
+do not mark it as verified. Return an abstention or, if enabled, perform
+one additional retrieval/generation attempt. Limit retries to one to
+avoid loops.
 
-Pour chaque expérience :
+Keep verification results separate from the LLM's original prediction.
+A verifier is an aid to citation checking, not proof that a medical
+claim is scientifically true.
 
-- **Accuracy** ;
-- **Macro-F1** ;
-- **Precision et Recall**, par classe et en macro ;
-- **Citation Support Rate** = proportion de citations jugées soutenues par leur passage
-  (correspond à la *citation fidelity* de l'énoncé) ;
-- **Taux d'abstention** (indicateur complémentaire).
+## 6. Evaluation
 
-**Traitement des abstentions (à confirmer, à fixer avant toute expérience) :**
-une abstention compte comme une prédiction incorrecte dans l'Accuracy et la Macro-F1 (lecture stricte).
-On rapporte aussi l'accuracy sur les réponses non abstenues et la couverture
-(part de claims non abstenus) pour que le compromis soit visible.
+Run all experiments on the same held-out PUBHEALTH test claims.
 
-Les scores de l'article ne sont comparés directement que si split, mapping des labels,
-définition des métriques et protocole correspondent ; sinon la comparaison est « indicative ».
-`results/paper_results.csv` indique, pour chaque ligne, **l'entrée utilisée par le modèle**
-(claim seul, claim + texte, etc.) ; aucune valeur n'est estimée ou inventée.
+Experiments:
 
-## 8. Structure du projet
+- Published BERT/SciBERT results: transcribe the metrics from the paper;
+  do not reproduce the models.
+- LLM-only baseline.
+- Hybrid RAG without reranking.
+- Hybrid RAG with reranking.
+
+Report at most three primary metrics:
+
+1. **Accuracy** — proportion of correct predictions.
+2. **Macro-F1** — F1 averaged equally across the four classes.
+3. **Citation Support Rate** — proportion of checked citations judged
+   to be supported by their source passage.
+
+Also report the abstention rate as a supplementary value. Define
+explicitly how abstentions are handled in classification metrics.
+Keep predictions, retrieved chunk IDs and verification outcomes for
+analysis.
+
+Only compare published paper scores directly when dataset split, label
+mapping, metric definition and evaluation protocol match. Otherwise
+label the comparison as indicative.
+
+## 7. Project structure
+
+The structure below matches the current data locations. Keep the
+original PUBHEALTH files in `data/`; do not move or duplicate them
+unless there is a concrete reason.
 
 ```text
-groupe-pubhealth-rag/
+health-fact-checker/
 ├── data/
-│   ├── pubhealth/            # train.tsv, dev.tsv, test.tsv (bruts)
-│   ├── sources/PUBHEALTH_EVIDENCE_DOCS/   # doc_*.txt (bruts)
-│   └── processed/            # données nettoyées, tables de liens, chunks
-├── storage/                  # index générés, non versionnés
+│   ├── train.tsv
+│   ├── dev.tsv
+│   ├── test.tsv
+│   └── PUBHEALTH_EVIDENCE_DOCS/
+│       └── *.txt
+│
+├── storage/                     # Generated indexes; not versioned
 │   ├── chroma_db/
 │   └── bm25_index/
-├── results/
+│
+├── results/                     # Experiment outputs
 │   ├── predictions/
 │   ├── metrics/
 │   └── paper_results.csv
-├── docs/
-├── notebooks/
+│
 ├── src/
-│   ├── config.py             # chemins, modèles, paramètres (à créer)
-│   ├── ingest.py             # lecture, filtrage, liens claim↔docs, chunks
-│   ├── embeddings.py         # modèle d'embedding
-│   ├── retrieval.py          # ChromaDB, BM25, RRF, reranking
-│   ├── rag_pipeline.py       # baseline LLM, RAG, vérification des citations
-│   ├── evaluation.py         # métriques et comparaisons
-│   └── app.py                # point d'entrée CLI
+│   ├── __init__.py
+│   ├── main.py
+│   ├── config.py
+│   ├── ingestion/
+│   │   ├── __init__.py
+│   │   ├── document_loader.py
+│   │   └── indexer.py
+│   ├── retrieval/
+│   │   ├── __init__.py
+│   │   ├── types.py
+│   │   ├── embedder.py
+│   │   ├── vector_store.py
+│   │   ├── bm25_search.py
+│   │   └── hybrid_search.py
+│   ├── generation/
+│   │   ├── __init__.py
+│   │   ├── llm_client.py
+│   │   ├── prompts.py
+│   │   └── output_schema.py
+│   ├── pipeline/
+│   │   ├── __init__.py
+│   │   ├── llm_baseline.py
+│   │   ├── rag_pipeline.py
+│   │   └── citation_verifier.py
+│   └── evaluation/
+│       ├── __init__.py
+│       ├── metrics.py
+│       └── comparison.py
+│
 ├── tests/
-│   ├── test_ingest.py
+│   ├── test_data.py
 │   ├── test_retrieval.py
-│   └── test_rag.py
+│   ├── test_generation.py
+│   └── test_verification.py
+│
 ├── .env.example
 ├── .gitignore
 ├── requirements.txt
 ├── README.md
 ├── Architecture.md
-├── Agent.md
-└── Tracking_Plan.md
+└── Agent.md
 ```
 
-Si un module devient trop long, on le scinde plus tard en sous-paquets
-(`ingestion/`, `retrieval/`, `generation/`, `pipeline/`, `evaluation/`). Pas avant.
+### Module responsibilities
 
-| Module | Responsabilité |
+| Module | Responsibility |
 |---|---|
-| `config.py` | Chemins, noms de modèles, chunking, nombres de candidats, reranking, paramètres LLM |
-| `ingest.py` | Lecture/filtrage des TSV, liens `claim_id`↔documents, nettoyage, chunking |
-| `embeddings.py` | Chargement du modèle et encodage claims/chunks |
-| `retrieval.py` | ChromaDB, BM25, fusion RRF, reranking optionnel |
-| `rag_pipeline.py` | Client LLM, prompts, schémas Pydantic, baseline, RAG, vérification des citations |
-| `evaluation.py` | Métriques et comparaison des expériences |
-| `app.py` | Commandes `index`, `predict`, `evaluate` |
+| `config.py` | Paths, model names, chunking, retrieval counts, reranking flag and LLM settings. |
+| `document_loader.py` | Load `.txt` evidence files and source metadata from the configured evidence directory. |
+| `indexer.py` | Clean, chunk, embed and build/persist ChromaDB and BM25 indexes. |
+| `types.py` | `RetrievedChunk` model shared by both parts (see section 12). |
+| `embedder.py` | Load the embedding model and encode claims/chunks. |
+| `vector_store.py` | Create/load ChromaDB and run vector searches. |
+| `bm25_search.py` | Build/load BM25 index and run lexical searches. |
+| `hybrid_search.py` | Run both searches, apply RRF and optional reranking; return ranked chunks. |
+| `llm_client.py` | Call the chosen LLM API; handle API errors and timeouts. |
+| `prompts.py` | Prompts for baseline, RAG and citation verification. |
+| `output_schema.py` | Pydantic schemas for predictions and verification results. |
+| `llm_baseline.py` | Run the LLM without retrieved evidence. |
+| `rag_pipeline.py` | Orchestrate retrieval, LLM generation and citation verification. |
+| `citation_verifier.py` | Validate chunk IDs and check citation support. |
+| `metrics.py` | Calculate classification and citation metrics. |
+| `comparison.py` | Compare experiment outputs and published paper results. |
+| `main.py` | CLI entry point for indexing, prediction and evaluation. |
 
-Pas d'agents, de serveur MCP, de framework web ni de base de données autre que ChromaDB.
-Les prompts sont stockés dans des fichiers séparés du code Python.
+Keep modules small. Do not add agents, MCP servers, plugins, a web
+framework or a database beyond ChromaDB unless a concrete project
+requirement needs them. Use direct Python function calls between
+modules.
 
-## 9. Configuration et dépendances
+## 8. Configuration and dependencies
 
-Tout paramètre ajustable est dans `src/config.py` : chemins, modèles, taille/chevauchement
-des chunks, candidats vectoriel/BM25, top-K, reranking, LLM et paramètres de génération.
-Les clés API sont dans `.env` (jamais commité). `.env.example` est versionné.
+Put tunable settings in `src/config.py` or a small YAML configuration
+file, not scattered through the code:
 
-Dépendances prévues : `pandas`, `numpy`, `tqdm`, `scikit-learn`, `sentence-transformers`,
-`chromadb`, `rank-bm25`, `pydantic`, `python-dotenv`, `pytest`, le SDK officiel du LLM choisi.
-Pas de LangChain pour l'orchestration.
-Les versions sont figées dans `requirements.txt`. Python 3.15 peut être incompatible avec
-`torch` et `chromadb` : vérifier avant la Part 1 (tâche P1.4) et, si besoin,
-recréer le `.venv` avec Python 3.12 ou 3.13.
+- data, storage and results paths;
+- embedding and reranker model names;
+- chunk size and overlap;
+- vector and BM25 candidate counts;
+- final top-K;
+- reranking enabled/disabled;
+- LLM provider/model and generation settings.
 
-## 10. Commandes (depuis la racine du projet)
+Use `.env` for API credentials. Commit `.env.example`, never `.env`.
 
-1. `python -m src.app index` : construire ou reconstruire les index.
-2. `python -m src.app predict --mode baseline` : LLM seul.
-3. `python -m src.app predict --mode rag` : RAG hybride.
-4. `python -m src.app evaluate` : métriques et fichiers de comparaison.
+Suggested dependencies:
 
-Ne pas reconstruire les index à chaque prédiction.
+- `pandas`
+- `sentence-transformers`
+- `chromadb`
+- `rank-bm25`
+- `pydantic`
+- `scikit-learn`
+- `python-dotenv`
+- `pytest`
+- `langchain-text-splitters` (only for text splitting)
+- the selected LLM provider's official SDK
 
-## 11. Qualité et sécurité
+Do not add PDF dependencies unless the corpus actually contains PDFs.
+Do not add LangChain orchestration if direct Python calls are sufficient.
 
-- Ne jamais commiter clés API, `.env`, `.venv` ou index volumineux.
-- Sauvegarder modèle et configuration avec chaque expérience.
-- Conserver `chunk_id` et métadonnées de la récupération jusqu'à la vérification.
-- Gérer sans crash : documents manquants, récupération vide, JSON mal formé, erreurs API, citations invalides.
-- Si les preuves sont insuffisantes : s'abstenir, jamais inventer de sources.
+## 9. Required execution flow
 
-## 12. Décisions du groupe
+Provide clear commands in `README.md` and make them work from the
+repository root. At minimum support:
 
-| Sujet | Décision |
-|---|---|
-| Baseline supervisé | BERT/SciBERT de l'article, résultats transcrits, sans entraînement |
-| Protocole d'évaluation | Option D (section 3) |
-| Langue des documents | Français |
-| Champ de l'explication | `explanation` |
-| Fournisseur/modèle LLM | **À décider** |
-| Traitement des abstentions | **À confirmer** (section 7) |
-| BERT entraîné par le groupe | Non, sauf demande du professeur **(à confirmer)** |
+1. `python -m src.main index` — build or rebuild document indexes.
+2. `python -m src.main predict --mode baseline` — run the LLM-only
+   baseline.
+3. `python -m src.main predict --mode rag` — run Hybrid RAG.
+4. `python -m src.main evaluate` — calculate metrics and generate
+   comparison files.
+
+The exact CLI implementation may differ, but these operations must be
+available and documented. Avoid rebuilding indexes for every prediction.
+
+## 10. Implementation order
+
+1. Inspect PUBHEALTH files and confirm the TSV columns, evidence file
+   format, and claim/document identifiers.
+2. Implement document loading, chunking and persistent indexes.
+3. Test vector search and BM25 separately.
+4. Implement RRF and optional reranking; inspect sample retrieval
+   results.
+5. Implement and test the LLM-only baseline.
+6. Implement Hybrid RAG and structured output validation.
+7. Implement citation verification.
+8. Run baseline and RAG experiments on the same test claims.
+9. Calculate metrics and compare against published paper results.
+
+## 11. Quality and safety requirements
+
+- Never commit API keys, `.env`, virtual environments or large
+  generated indexes.
+- Do not expose test labels or fact-checker explanations to either LLM
+  pipeline.
+- Save model and configuration details with each experiment.
+- Keep source metadata and chunk IDs through retrieval, generation and
+  verification.
+- Handle missing documents, empty retrieval results, malformed LLM
+  output, API failures and invalid citations without crashing.
+- If evidence is insufficient, abstain rather than inventing sources
+  or claims.
+- Add tests for data loading, retrieval results, invalid reference IDs,
+  malformed JSON and unsupported citations.
+
+## 12. Interface contract between Part 1 and Part 2
+
+Two people work on this project in parallel: one on Part 1 (data and
+retrieval), one on Part 2 (LLM, verification, evaluation). The two
+parts are coupled **only** through this contract. Each person codes
+against it and never needs to read the other's code.
+
+### 12.1 What Part 1 provides to Part 2
+
+```python
+# src/retrieval/types.py
+class RetrievedChunk(BaseModel):
+    chunk_id: str            # unique, stable for a given indexing config
+    document_id: str
+    text: str
+    filename: str
+    url: str | None = None
+    title: str | None = None
+    score: float             # final score (RRF or reranker); higher = better
+    rank: int                # 1 = best
+
+# src/retrieval/hybrid_search.py
+def search(claim: str, rerank: bool | None = None,
+           top_k: int | None = None) -> list[RetrievedChunk]: ...
+
+# src/ingestion/document_loader.py
+def load_claims(split: str, with_labels: bool = False) -> pandas.DataFrame: ...
+
+# src/ingestion/indexer.py
+def build_index(force: bool = False) -> None: ...
+```
+
+Behaviour:
+
+- `search`: returns chunks sorted by rank, at most `top_k` of them.
+  `None` means "use the value from `config.py`" (`FINAL_TOP_K`,
+  `RERANK_ENABLED`). Part 2 passes `rerank` explicitly in experiments.
+  Returns an **empty list** when nothing is found; it does not raise.
+  Raises `RuntimeError` with a clear message if the index is missing.
+- `load_claims`: `split` is `"train"`, `"dev"` or `"test"`. Columns:
+  `claim_id` (str), `claim` (str), and `label` only if
+  `with_labels=True`. Only the evaluation code uses `with_labels=True`.
+  Prediction code must never request labels.
+- `build_index`: builds ChromaDB and BM25 indexes in `storage/`;
+  skips the build if indexes exist, unless `force=True`.
+- `chunk_id` is an opaque string. Part 2 must not parse it.
+- Part 2 does not read retrieval keys from `config.py` (chunking,
+  candidate counts, model names). It only calls the functions above.
+
+### 12.2 What Part 2 provides to Part 1
+
+Nothing. Part 1 never imports from `generation/`, `pipeline/` or
+`evaluation/`. If Part 1 needs something from Part 2, add it to this
+section first.
+
+### 12.3 Stubs until Part 1 is ready
+
+Task C.0 in `Tracking_plan.md` creates `types.py` and stub versions of
+the functions above. The stub `search` returns fixed fake chunks with
+`filename="STUB"`. Part 2 develops and tests against it. Task C.1
+replaces the stubs with the real implementation. Results computed with
+`filename="STUB"` chunks must never be reported.
+
+### 12.4 Rules for working in parallel
+
+- Each person edits only the files of their part (see the file column
+  in `Tracking_plan.md`).
+- Shared files (`config.py`, `requirements.txt`, `README.md`,
+  `.env.example`): add only to your own section, never rewrite the
+  other person's lines. In `config.py`, retrieval keys and LLM keys
+  stay in separate blocks.
+- A change to section 12 must be written here **and** logged in the
+  handoff log of `Tracking_plan.md`. The other person's agent reads
+  both before working.
+- Facts the other part needs but the contract does not yet cover
+  (for example the exact `claim_id` format found in P1.1) go in the
+  handoff log, not in a chat message.

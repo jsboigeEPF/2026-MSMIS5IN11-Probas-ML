@@ -1,77 +1,95 @@
+
 # Tracking Plan — Health Fact Checker
 
-## Objectif
-Suivre l'avancement. Lire ce fichier avant de travailler et le mettre à jour après chaque tâche.
-Le projet comporte deux parties séquentielles.
+## Purpose
+Track implementation progress. Read this file before working and update it after each task.
+The project is divided into two parts, done **in parallel** by two people.
+Both parts are aligned only through section 12 of `Architecture.md`
+(interface contract) and the handoff log at the end of this file.
 
-**Statuts :**
+**Owners:** Part 1 = _[name A]_, Part 2 = _[name B]_ (fill in).
+
+**Statuses:**
 - [ ] En attente
 - [~] En cours
-- [x] Réalisé (implémentation et tests validés)
+- [x] Réalisé (implementation and tests validated)
 
-# PARTIE 1 — Traitement des données et moteur RAG
+# PART 1 — Data Processing and RAG Engine
 
-**Objectif :** construire et valider le chargement, l'indexation et la recherche hybride.
+**Goal:** Build and validate the data loading, indexing and hybrid retrieval components.
 
-| ID | Tâche | Statut | Critères de validation |
-|---|---|---|---|
-| P1.1 | Inspecter les TSV et les documents de preuves | [x] | Colonnes, formats, IDs, liens et limites documentés (voir `Architecture.md` §2) |
-| P1.2 | Charger et prétraiter les `.txt` + lire/filtrer les TSV (`ingest.py`) | [ ] | Fichiers et métadonnées chargés ; lignes invalides journalisées ; fichiers vides gérés ; 5 IDs orphelins examinés |
-| P1.2b | Analyser les 5 IDs orphelins | [ ] | Les IDs présents dans les documents mais absents des données valides sont identifiés et documentés |
-| P1.3 | Découper les documents en chunks | [ ] | Chunking configurable ; IDs uniques ; `claim_id` et métadonnées conservés |
-| P1.4 | Vérifier l'environnement et générer les embeddings | [ ] | Compatibilité Python / torch / chromadb vérifiée ; modèle d'embedding validé et documenté |
-| P1.5 | Construire l'index ChromaDB persistant (`full` et `no_test`) | [ ] | Index sauvegardé, rechargé et interrogeable |
-| P1.6 | Construire l'index BM25 persistant | [ ] | Recherche lexicale valide, IDs de chunks valides |
-| P1.7 | Implémenter la recherche hybride | [ ] | Vectoriel + BM25 + RRF corrects |
-| P1.8 | Ajouter le reranking optionnel | [ ] | `BAAI/bge-reranker-base` activable/désactivable |
-| P1.9 | Tester les composants de recherche | [ ] | Tests de chargement, chunking, recherche, classement, cas limites |
+| ID | Task | File(s) to fill | Status | Validation criteria |
+|---|---|---|---|---|
+| P1.1 | Inspect PUBHEALTH TSV files and evidence documents | `README.md` (limites), `tests/test_data.py` | [ ] | Columns, formats, IDs, associations and data limitations documented |
+| P1.2 | Load and preprocess `.txt` documents | `src/ingestion/document_loader.py` | [ ] | Files and metadata loaded; missing/empty files handled |
+| P1.3 | Split documents into chunks | `src/ingestion/indexer.py`, `src/config.py` | [ ] | Configurable chunking; unique IDs and source metadata preserved |
+| P1.4 | Generate embeddings | `src/retrieval/embedder.py` | [ ] | `BAAI/bge-small-en-v1.5` works for documents and queries |
+| P1.5 | Build persistent ChromaDB index | `src/retrieval/vector_store.py`, `src/ingestion/indexer.py` | [ ] | Index can be saved, loaded and searched |
+| P1.6 | Build persistent BM25 index | `src/retrieval/bm25_search.py` | [ ] | Lexical search works and returns valid chunk IDs |
+| P1.7 | Implement hybrid retrieval | `src/retrieval/hybrid_search.py` | [ ] | Vector + BM25 + RRF work correctly |
+| P1.8 | Add optional reranking | `src/retrieval/hybrid_search.py`, `src/config.py` | [ ] | `BAAI/bge-reranker-base` can be enabled or disabled |
+| P1.9 | Test retrieval components | `tests/test_data.py`, `tests/test_retrieval.py` | [ ] | Loading, chunking, search, ranking and edge-case tests pass |
 
-**Fin de la Partie 1 :** les deux index fonctionnent (`full` et `no_test`), la recherche hybride est validée avec et sans reranking, les métadonnées sont préservées.
+**Part 1 completion:** Both indexes work, hybrid retrieval is validated with and without reranking, and source metadata is preserved.
 
-# PARTIE 2 — LLM, vérification et évaluation
+# PART 2 — LLM, Verification and Evaluation
 
-**Objectif :** classification des claims, vérification des citations et évaluation expérimentale.
+**Goal:** Implement claim classification, citation verification and experimental evaluation.
 
-| ID | Tâche | Statut | Critères de validation |
-|---|---|---|---|
-| P2.1 | Choisir le LLM, configurer le client et l'accès API | [ ] | Fournisseur décidé ; appels, timeouts, erreurs gérés ; secrets protégés |
-| P2.2 | Créer prompts et schémas Pydantic | [ ] | Sortie structurée validée ; quatre labels imposés |
-| P2.3 | Implémenter la baseline LLM seul | [ ] | Claim seul ; aucune preuve ni label fourni |
-| P2.4 | Implémenter le pipeline RAG hybride | [ ] | Passages récupérés correctement fournis au LLM |
-| P2.5 | Implémenter la vérification des citations | [ ] | IDs invalides et citations non soutenues détectés |
-| P2.6 | Implémenter l'abstention et la gestion d'erreurs | [ ] | Preuves insuffisantes et échecs gérés ; règle d'abstention fixée avant les expériences |
-| P2.7 | Implémenter les métriques | [ ] | Accuracy, Macro-F1, Precision, Recall, Citation Support Rate, taux d'abstention |
-| P2.8 | Lancer les expériences E1 à E6 et comparer | [ ] | Protocole d'évaluation validé par l'équipe ; paramètres sauvegardés |
-| P2.9 | Implémenter la CLI et la documentation | [ ] | Commandes fonctionnelles ; README et tests à jour |
-| P2.10 | Transcrire les résultats BERT/SciBERT de l'article dans `paper_results.csv` | [ ] | Valeurs recopiées exactement ; entrée utilisée par chaque modèle indiquée ; comparaison marquée « indicative » si besoin |
+| ID | Task | File(s) to fill | Status | Validation criteria |
+|---|---|---|---|---|
+| P2.1 | Configure LLM client and API access | `src/generation/llm_client.py`, `.env.example` | [ ] | API calls, timeouts and errors handled; secrets protected |
+| P2.2 | Create prompts and Pydantic schemas | `src/generation/prompts.py`, `src/generation/output_schema.py` | [ ] | Structured output validated; four labels enforced |
+| P2.3 | Implement LLM-only baseline | `src/pipeline/llm_baseline.py`, `tests/test_generation.py` | [ ] | Claim-only prediction; no evidence or gold labels supplied |
+| P2.4 | Implement Hybrid RAG pipeline | `src/pipeline/rag_pipeline.py` | [ ] | Retrieved passages correctly supplied to LLM |
+| P2.5 | Implement citation verification | `src/pipeline/citation_verifier.py`, `tests/test_verification.py` | [ ] | Invalid IDs and unsupported citations detected |
+| P2.6 | Implement abstention and error handling | `src/pipeline/rag_pipeline.py`, `src/pipeline/citation_verifier.py` | [ ] | Insufficient evidence and failures handled safely |
+| P2.7 | Implement evaluation metrics | `src/evaluation/metrics.py` | [ ] | Accuracy, Macro-F1, Citation Support Rate and abstention rate |
+| P2.8 | Run experiments and compare results | `src/evaluation/comparison.py`, `results/` | [ ] | Same test claims; baseline, RAG and reranked RAG compared |
+| P2.9 | Implement CLI and documentation | `src/main.py`, `README.md` | [ ] | Commands work; README and tests are up to date |
 
-**Fin de la Partie 2 :** les deux pipelines fonctionnent, vérification et abstention sont testées, expériences reproductibles, résultats documentés.
+**Part 2 completion:** Both pipelines work, verification and abstention are tested, experiments are reproducible and results are documented.
 
-# Règles de travail de l'agent
+# CROSS-PART TASKS
 
-1. Lire `Architecture.md`, `Agent.md` et ce fichier avant d'implémenter.
-2. Inspecter le code existant avant de créer ou modifier des fichiers.
-3. Travailler sur une tâche à la fois, en respectant les dépendances.
-4. Terminer ou reprendre une tâche en cours avant d'en commencer une autre.
-5. Code simple : pas d'abstraction, de dépendance ni de refactoring inutiles.
-6. Lancer les tests concernés avant de marquer une tâche `Réalisé`.
-7. Mettre à jour ce fichier juste après chaque tâche (`En cours` au début, `Réalisé` après validation, note courte si partielle ou bloquée).
-8. Ne jamais écraser du code qui fonctionne sans raison claire.
-9. Ne pas commencer la Partie 2 avant validation des composants requis de la Partie 1.
-10. En fin de session : tâches terminées, travail restant, blocages, prochaine tâche recommandée.
+| ID | Task | File(s) to fill | Status | Validation criteria |
+|---|---|---|---|---|
+| C.0 | Create contract stubs | `src/retrieval/types.py`, `src/retrieval/hybrid_search.py` (stub `search`), `src/ingestion/document_loader.py` (stub `load_claims`), `src/ingestion/indexer.py` (stub `build_index`) | [ ] | Importable; signatures match section 12 of `Architecture.md`; stub chunks have `filename="STUB"`. Done first, by Part 1 owner. |
+| C.1 | Integration: replace stubs with real code | `src/retrieval/hybrid_search.py`, `src/ingestion/document_loader.py`, `src/ingestion/indexer.py` | [ ] | Requires P1.7 and P2.4 done. `baseline` and `rag` run end to end on 5 test claims with no `STUB` chunk. Done by whoever finishes second. |
 
-## Décisions ouvertes
+# Agent Working Rules
 
-- Fournisseur et modèle du LLM (P2.1).
-- Traitement des abstentions dans les métriques.
-- Confirmation du professeur : citer les résultats BERT/SciBERT de l'article suffit-il ?
-- Contenu de `AGENTS.md` à la racine du dépôt (peut chevaucher `Agent.md`).
+1. Read `Architecture.md` (including section 12), `Agent.md`, this file and the handoff log before implementation.
+2. Inspect existing code before creating or modifying files.
+3. Work on one task at a time and respect dependencies.
+4. Prioritize unfinished tasks; resume an existing task before starting unrelated work.
+5. Keep code simple. Avoid unnecessary abstractions, dependencies and refactoring.
+6. Run relevant tests before marking a task as `Réalisé`.
+7. Update this file immediately after each task:
+   - Set `En cours` when starting.
+   - Set `Réalisé` only after successful validation.
+   - Add a short note if implementation is partial or blocked.
+8. Never overwrite working code without a clear reason.
+9. Parts 1 and 2 are done in parallel. Do not wait for the other part: code against section 12 and the stubs from C.0. Part 2 tasks that need retrieval (P2.4, P2.5, P2.6) can be validated with the stub. P2.8 (experiments) must not start before C.1 is `Réalisé`.
+10. Edit only the files of your own part. In shared files, touch only your own section.
+11. Never change the interface contract silently. Update section 12 of `Architecture.md` and add a handoff log entry.
+12. After finishing a task that the other part depends on, add a handoff log entry (what is available, how to call it, any useful finding).
+13. At the end of each session, report completed tasks, remaining work, blockers and the next recommended task.
 
-## Résumé de l'avancement
+## Progress Summary
 
-| Partie | Réalisé | En cours | En attente |
+| Part | Réalisé | En cours | En attente |
 |---|---:|---:|---:|
-| Partie 1 | 1 | 0 | 9 |
-| Partie 2 | 0 | 0 | 10 |
+| Part 1 | 0 | 0 | 9 |
+| Part 2 | 0 | 0 | 9 |
+| Cross-part | 0 | 0 | 2 |
 
-**L'agent doit garder ce résumé synchronisé avec les statuts des tâches.**
+**The agent must keep this summary synchronized with task statuses.**
+
+## Handoff log
+
+Add one line per entry, newest at the bottom. Types: `Available` (something is ready to use), `Contract change`, `Finding` (a fact the other part needs), `Blocked`.
+
+| Date | From | Type | Message |
+|---|---|---|---|
+| | | | |
