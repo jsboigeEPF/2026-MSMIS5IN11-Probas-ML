@@ -165,6 +165,7 @@ Les tests de recherche, de génération et de vérification des citations seront
 - **Lien claim ↔ documents :** `CLAIM_ID` sur 5 chiffres (`zfill(5)`) ; l'indice `<N>` ne commence pas toujours à 00.
 - **Couverture :** les 4 200 documents couvrent 515 identifiants de claims, soit environ 5 % du jeu.
 - **Identifiants orphelins :** 5 identifiants (`13890`, `18462`, `31214`, `37294`, `39553`) ont des documents mais aucun claim valide dans les splits. Ils sont à examiner.
+- **Chunking :** découpage par fenêtres de mots (350 mots ≈ 500 tokens, chevauchement de 55 mots ≈ 75 tokens, approximation sans tokenizer), garde-fou de 2 500 caractères par chunk. Les documents de plus de 50 000 caractères sont tronqués pour éviter qu'un seul document (jusqu'à 14,5 millions de caractères) domine l'index. Les paramètres sont dans `src/config.py`. Le texte des pages web n'est pas débarrassé de ses menus et éléments de navigation.
 
 ## Résultats et évaluation
 
