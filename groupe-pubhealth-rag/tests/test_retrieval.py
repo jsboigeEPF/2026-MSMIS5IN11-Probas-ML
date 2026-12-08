@@ -1,5 +1,9 @@
 import numpy as np
 import pandas as pd
+import pytest
+from src import config
+from src.retrieval.hybrid_search import search
+from src.retrieval.hybrid_search import rrf_fuse
 
 from src.retrieval.bm25_search import build_bm25_index, search_bm25
 from src.retrieval.vector_store import build_vector_index, search_vector
@@ -42,4 +46,23 @@ def test_vector_search_and_exclusion(tmp_path):
     assert res[0][0] == "a"
     assert abs(res[0][1] - 1.0) < 1e-4
     res_ex = search_vector(q, k=2, exclude_claim_ids={"00001"}, path=path)
-    assert "a" not in [cid for cid, _ in res_ex]
+    assert "a" not in [cid for cid, _ in res_ex]    
+
+
+def test_rrf_fuse_prefers_items_ranked_by_both():
+    fused = rrf_fuse([["a", "b", "c"], ["b", "a", "d"]])
+    ids = [c for c, _ in fused]
+    assert set(ids[:2]) == {"a", "b"}
+    assert ids[-1] in {"c", "d"}
+
+
+def test_rrf_fuse_empty():
+    assert rrf_fuse([[], []]) == []
+
+@pytest.mark.skipif(not config.BM25_FILE.exists(), reason="index absent")
+def test_search_real_index():
+    res = search("Do vaccines cause autism?", top_k=3)
+    assert len(res) == 3
+    assert [r.rank for r in res] == [1, 2, 3]
+    assert all(r.filename != "STUB" for r in res)
+    assert search("", top_k=3) == []
