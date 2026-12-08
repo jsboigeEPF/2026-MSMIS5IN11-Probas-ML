@@ -377,13 +377,15 @@ class RetrievedChunk(BaseModel):
 
 # src/retrieval/hybrid_search.py
 def search(claim: str, rerank: bool | None = None,
-           top_k: int | None = None) -> list[RetrievedChunk]: ...
+           top_k: int | None = None,
+           exclude_claim_ids: set[str] | None = None) -> list[RetrievedChunk]: ...
 
 # src/ingestion/document_loader.py
 def load_claims(split: str, with_labels: bool = False) -> pandas.DataFrame: ...
 
 # src/ingestion/indexer.py
 def build_index(force: bool = False) -> None: ...
+
 ```
 
 Behaviour:

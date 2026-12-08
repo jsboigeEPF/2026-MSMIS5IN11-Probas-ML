@@ -24,9 +24,9 @@ Both parts are aligned only through section 12 of `Architecture.md`
 | P1.2 | Load and preprocess `.txt` documents | `src/ingestion/document_loader.py` | [x] | Files and metadata loaded; missing/empty files handled |
 | P1.3 | Split documents into chunks | `src/ingestion/indexer.py`, `src/config.py` | [x] | Configurable chunking; unique IDs and source metadata preserved |
 | P1.4 | Generate embeddings | `src/retrieval/embedder.py` | [x] | `BAAI/bge-small-en-v1.5` works for documents and queries |
-| P1.5 | Build persistent ChromaDB index | `src/retrieval/vector_store.py`, `src/ingestion/indexer.py` | [ ] | Index can be saved, loaded and searched |
-| P1.6 | Build persistent BM25 index | `src/retrieval/bm25_search.py` | [ ] | Lexical search works and returns valid chunk IDs |
-| P1.7 | Implement hybrid retrieval | `src/retrieval/hybrid_search.py` | [ ] | Vector + BM25 + RRF work correctly |
+| P1.5 | Build persistent ChromaDB index | `src/retrieval/vector_store.py`, `src/ingestion/indexer.py` | [X] | Index can be saved, loaded and searched |
+| P1.6 | Build persistent BM25 index | `src/retrieval/bm25_search.py` | [x] | Lexical search works and returns valid chunk IDs |
+| P1.7 | Implement hybrid retrieval | `src/retrieval/hybrid_search.py` | [x] | Vector + BM25 + RRF work correctly |
 | P1.8 | Add optional reranking | `src/retrieval/hybrid_search.py`, `src/config.py` | [ ] | `BAAI/bge-reranker-base` can be enabled or disabled |
 | P1.9 | Test retrieval components | `tests/test_data.py`, `tests/test_retrieval.py` | [ ] | Loading, chunking, search, ranking and edge-case tests pass |
 
@@ -80,7 +80,7 @@ Both parts are aligned only through section 12 of `Architecture.md`
 
 | Part | Réalisé | En cours | En attente |
 |---|---:|---:|---:|
-| Part 1 | 6 | 0 | 3 |
+| Part 1 | 7 | 0 | 2 |
 | Part 2 | 0 | 0 | 9 |
 | Cross-part | 1 | 0 | 1 |
 
@@ -92,15 +92,9 @@ Add one line per entry, newest at the bottom. Types: `Available` (something is r
 
 | Date | From | Type | Message |
 |---|---|---|---|
-| | | | |
-
-| 2026-12-01 | Part 1 | Available | C.0 done: stubs importable. search() returns STUB chunks (filename="STUB"); load_claims(split, with_labels=False) is real. |
+| 2026-12-07 | Part 1 | Available | C.0 done: stubs importable. load_claims(split, with_labels=False) is real. |
 | 2026-12-08 | Part 1 | Finding | P1.1 done: valid rows 9804/1214/1233; only 63 test claims have evidence docs (403 train, 44 dev); 5 orphan doc IDs. load_claims drops leaky columns by default. |
-
-| 2026-12-05 | Part 1 | Finding | P1.2 done: load_documents() returns DataFrame (document_id, claim_id, doc_index, filename, text). 4194 docs loaded, 6 empty skipped. Texts are raw web pages with boilerplate, no title/url (None). Very uneven lengths (median ~3.3k chars, max ~14.5M): chunking must cap size. |
-
-| 2026-12-07 | Part 1 | Available | P1.3 done: build_chunks() in src/ingestion/indexer.py returns DataFrame (chunk_id, document_id, claim_id, filename, chunk_index, text). chunk_id format: doc_XXXXX_NN_cNNN. Params in src/config.py. Docs truncated at 50k chars. No url/title in the data (None). |
-
-| 2026-12-08 | Part 1 | Available | P1.3/P1.4 done: chunks in data/processed/chunks.jsonl (22454 chunks), embeddings in chunk_embeddings.npy (384-d, normalized). embed_documents()/embed_query() in src/retrieval/embedder.py. Env must be Python 3.12 or 3.13. |
-
-| 2026-12-08 | Part 1 | Contract change | search() gains optional exclude_claim_ids (set of 5-digit claim IDs) to run the no_test config: pass load_claims("test")["claim_id"].str.zfill(5) (or get_test_claim_ids()). Backward compatible. |
+| 2026-12-08 | Part 1 | Finding | P1.2 done: load_documents() returns DataFrame (document_id, claim_id, doc_index, filename, text). 4194 docs loaded, 6 empty skipped. Raw web pages, no title/url (None). Very uneven lengths: chunking caps size. |
+| 2026-12-08 | Part 1 | Available | P1.3/P1.4 done: 22454 chunks in data/processed/chunks.jsonl, embeddings in chunk_embeddings.npy (384-d). chunk_id format doc_XXXXX_NN_cNNN. Docs truncated at 50k chars. Env must be Python 3.12 or 3.13. |
+| 2026-12-08 | Part 1 | Available | P1.5/P1.6/P1.7 done: search() is real (vector + BM25 + RRF), no STUB chunks. Needs data/processed/ and storage/ locally (see README). |
+| 2026-12-08 | Part 1 | Contract change | search() gains optional exclude_claim_ids (set of 5-digit claim IDs) for the no_test config; use get_test_claim_ids(). Backward compatible. rerank ignored until P1.8. |
