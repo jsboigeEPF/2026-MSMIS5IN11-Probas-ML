@@ -91,7 +91,7 @@ Même structure pour la baseline et le RAG :
 
 ## Installation
 
-Prérequis : Python et Git. Les dépendances de la Partie 1 (`torch`, `chromadb`) peuvent être incompatibles avec Python 3.15 ; si besoin, utiliser Python 3.12 ou 3.13.
+Prérequis : Python et Git. Python 3.12 ou 3.13 requis (torch et chromadb ne sont pas encore compatibles avec 3.15).
 
 ```powershell
 git clone https://github.com/julianapgir/2026-MSMIS5IN11-Probas-ML.git
@@ -166,6 +166,8 @@ Les tests de recherche, de génération et de vérification des citations seront
 - **Couverture :** les 4 200 documents couvrent 515 identifiants de claims, soit environ 5 % du jeu.
 - **Identifiants orphelins :** 5 identifiants (`13890`, `18462`, `31214`, `37294`, `39553`) ont des documents mais aucun claim valide dans les splits. Ils sont à examiner.
 - **Chunking :** découpage par fenêtres de mots (350 mots ≈ 500 tokens, chevauchement de 55 mots ≈ 75 tokens, approximation sans tokenizer), garde-fou de 2 500 caractères par chunk. Les documents de plus de 50 000 caractères sont tronqués pour éviter qu'un seul document (jusqu'à 14,5 millions de caractères) domine l'index. Les paramètres sont dans `src/config.py`. Le texte des pages web n'est pas débarrassé de ses menus et éléments de navigation.
+- **Résultat du chunking :** 22 454 chunks (longueur moyenne d'environ 2 000 caractères), 184 documents tronqués à 50 000 caractères.
+- **Embeddings :** `BAAI/bge-small-en-v1.5` (384 dimensions, vecteurs normalisés). Préfixe de requête BGE pour les affirmations, aucun préfixe pour les passages. Les vecteurs sont stockés dans `data/processed/` (non versionné).
 
 ## Résultats et évaluation
 
