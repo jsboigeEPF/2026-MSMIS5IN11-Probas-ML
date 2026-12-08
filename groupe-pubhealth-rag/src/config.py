@@ -18,3 +18,10 @@ MAX_DOC_CHARS = 50_000      # les documents plus longs sont tronqués avant déc
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 EMBEDDINGS_FILE = PROCESSED_DIR / "chunk_embeddings.npy"
+
+# Index
+CHROMA_DIR = STORAGE_DIR / "chroma_db"
+COLLECTION_NAME = "pubhealth_chunks"
+BM25_FILE = STORAGE_DIR / "bm25_index" / "bm25.pkl"
+N_VECTOR_CANDIDATES = 20
+N_BM25_CANDIDATES = 20

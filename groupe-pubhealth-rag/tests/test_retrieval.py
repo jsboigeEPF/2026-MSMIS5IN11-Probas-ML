@@ -1,0 +1,45 @@
+import numpy as np
+import pandas as pd
+
+from src.retrieval.bm25_search import build_bm25_index, search_bm25
+from src.retrieval.vector_store import build_vector_index, search_vector
+
+
+def _chunks():
+    return pd.DataFrame({
+        "chunk_id": ["a", "b", "c"],
+        "document_id": ["d1", "d2", "d3"],
+        "claim_id": ["00001", "00002", "00003"],
+        "filename": ["f1", "f2", "f3"],
+        "text": ["vaccines and autism study", "garlic cures cancer myth", "weather in paris rainy"],
+    })
+
+
+def test_bm25_finds_relevant_chunk(tmp_path):
+    idx = build_bm25_index(_chunks(), path=tmp_path / "bm25.pkl")
+    res = search_bm25("vaccines autism", k=2, index=idx)
+    assert res[0][0] == "a"
+
+
+def test_bm25_excludes_claims(tmp_path):
+    idx = build_bm25_index(_chunks(), path=tmp_path / "bm25.pkl")
+    res = search_bm25("vaccines autism", k=3, exclude_claim_ids={"00001"}, index=idx)
+    assert "a" not in [cid for cid, _ in res]
+
+
+def test_bm25_empty_query(tmp_path):
+    idx = build_bm25_index(_chunks(), path=tmp_path / "bm25.pkl")
+    assert search_bm25("", index=idx) == []
+    assert search_bm25("zzzunknown", index=idx) == []
+
+
+def test_vector_search_and_exclusion(tmp_path):
+    emb = np.eye(3, 4)
+    path = tmp_path / "chroma"
+    build_vector_index(_chunks(), emb, force=True, path=path)
+    q = np.array([1.0, 0.0, 0.0, 0.0])
+    res = search_vector(q, k=2, path=path)
+    assert res[0][0] == "a"
+    assert abs(res[0][1] - 1.0) < 1e-4
+    res_ex = search_vector(q, k=2, exclude_claim_ids={"00001"}, path=path)
+    assert "a" not in [cid for cid, _ in res_ex]
