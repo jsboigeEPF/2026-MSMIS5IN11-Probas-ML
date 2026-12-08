@@ -102,3 +102,5 @@ Add one line per entry, newest at the bottom. Types: `Available` (something is r
 | 2026-12-07 | Part 1 | Available | P1.3 done: build_chunks() in src/ingestion/indexer.py returns DataFrame (chunk_id, document_id, claim_id, filename, chunk_index, text). chunk_id format: doc_XXXXX_NN_cNNN. Params in src/config.py. Docs truncated at 50k chars. No url/title in the data (None). |
 
 | 2026-12-08 | Part 1 | Available | P1.3/P1.4 done: chunks in data/processed/chunks.jsonl (22454 chunks), embeddings in chunk_embeddings.npy (384-d, normalized). embed_documents()/embed_query() in src/retrieval/embedder.py. Env must be Python 3.12 or 3.13. |
+
+| 2026-12-08 | Part 1 | Contract change | search() gains optional exclude_claim_ids (set of 5-digit claim IDs) to run the no_test config: pass load_claims("test")["claim_id"].str.zfill(5) (or get_test_claim_ids()). Backward compatible. |
