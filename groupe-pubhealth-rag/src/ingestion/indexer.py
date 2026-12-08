@@ -1,5 +1,5 @@
+import numpy as np
 import pandas as pd
-
 from src import config
 from src.ingestion.document_loader import load_documents
 
@@ -87,5 +87,21 @@ def save_chunks(df: pd.DataFrame, path=config.CHUNKS_FILE) -> None:
 
 
 def build_index(force: bool = False) -> None:
-    """STUB: does nothing yet. Replace with real indexing (P1.5)."""
-    print("build_index: STUB (nothing built)")
+    """Construit les index ChromaDB et BM25 à partir des chunks (P1.5 / P1.6)."""
+    from src.retrieval.bm25_search import build_bm25_index
+    from src.retrieval.vector_store import build_vector_index
+
+    if force or not config.CHUNKS_FILE.exists():
+        save_chunks(build_chunks())
+    chunks = pd.read_json(config.CHUNKS_FILE, lines=True, dtype={"claim_id": str})
+
+    if config.EMBEDDINGS_FILE.exists() and not force:
+        embeddings = np.load(config.EMBEDDINGS_FILE)
+    else:
+        from src.retrieval.embedder import embed_documents
+        embeddings = embed_documents(chunks["text"].tolist())
+        np.save(config.EMBEDDINGS_FILE, embeddings)
+
+    build_vector_index(chunks, embeddings, force=force)
+    build_bm25_index(chunks)
+    print(f"build_index: {len(chunks)} chunks indexés (ChromaDB + BM25)")
