@@ -25,3 +25,9 @@ COLLECTION_NAME = "pubhealth_chunks"
 BM25_FILE = STORAGE_DIR / "bm25_index" / "bm25.pkl"
 N_VECTOR_CANDIDATES = 20
 N_BM25_CANDIDATES = 20
+
+# Reranking et recherche finale
+RERANK_ENABLED = False
+RERANKER_MODEL = "BAAI/bge-reranker-base"
+RERANK_CANDIDATES = 30
+FINAL_TOP_K = 5

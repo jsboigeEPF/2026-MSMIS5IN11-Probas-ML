@@ -6,9 +6,10 @@ from src.retrieval.bm25_search import load_bm25_index, search_bm25
 from src.retrieval.embedder import embed_query
 from src.retrieval.types import RetrievedChunk
 from src.retrieval.vector_store import search_vector
+from src.retrieval.reranker import rerank_scores
 
 RRF_K = 60
-DEFAULT_TOP_K = 5
+#DEFAULT_TOP_K = 5
 
 _chunks = None
 _bm25 = None
@@ -42,20 +43,39 @@ def search(claim: str, rerank: bool | None = None, top_k: int | None = None,
            exclude_claim_ids=None) -> list[RetrievedChunk]:
     """Contrat Architecture.md section 12.1.
 
-    exclude_claim_ids : paramètre optionnel ajouté pour l'index `no_test`.
-    rerank : réservé à P1.8 (ignoré pour l'instant).
+    None = valeur de config.py (FINAL_TOP_K, RERANK_ENABLED).
+    Retourne [] si rien n'est trouvé. Lève RuntimeError si l'index manque.
     """
-    top_k = top_k or DEFAULT_TOP_K
+    top_k = top_k or config.FINAL_TOP_K
+    rerank = config.RERANK_ENABLED if rerank is None else rerank
     if not claim or not claim.strip():
         return []
+
+    if not config.BM25_FILE.exists() or not config.CHROMA_DIR.exists():
+        raise RuntimeError(
+            "Index introuvable. Lancez : "
+            'python -c "from src.ingestion.indexer import build_index; build_index()"'
+        )
 
     vec = search_vector(embed_query(claim), k=config.N_VECTOR_CANDIDATES,
                         exclude_claim_ids=exclude_claim_ids)
     lex = search_bm25(claim, k=config.N_BM25_CANDIDATES,
                       exclude_claim_ids=exclude_claim_ids, index=_get_bm25())
-    fused = rrf_fuse([[c for c, _ in vec], [c for c, _ in lex]])[:top_k]
+    fused = rrf_fuse([[c for c, _ in vec], [c for c, _ in lex]])
+    if not fused:
+        return []
 
     chunks = _get_chunks()
+    if rerank:
+        candidates = fused[:config.RERANK_CANDIDATES]
+        texts = [chunks.loc[cid, "text"] for cid, _ in candidates]
+        new_scores = rerank_scores(claim, texts)
+        fused = sorted(
+            [(cid, s) for (cid, _), s in zip(candidates, new_scores)],
+            key=lambda x: x[1], reverse=True,
+        )
+    fused = fused[:top_k]
+
     results = []
     for rank, (chunk_id, score) in enumerate(fused, start=1):
         row = chunks.loc[chunk_id]

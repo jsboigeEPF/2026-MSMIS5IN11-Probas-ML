@@ -27,7 +27,7 @@ Both parts are aligned only through section 12 of `Architecture.md`
 | P1.5 | Build persistent ChromaDB index | `src/retrieval/vector_store.py`, `src/ingestion/indexer.py` | [X] | Index can be saved, loaded and searched |
 | P1.6 | Build persistent BM25 index | `src/retrieval/bm25_search.py` | [x] | Lexical search works and returns valid chunk IDs |
 | P1.7 | Implement hybrid retrieval | `src/retrieval/hybrid_search.py` | [x] | Vector + BM25 + RRF work correctly |
-| P1.8 | Add optional reranking | `src/retrieval/hybrid_search.py`, `src/config.py` | [ ] | `BAAI/bge-reranker-base` can be enabled or disabled |
+| P1.8 | Add optional reranking | `src/retrieval/hybrid_search.py`, `src/config.py` | [x] | `BAAI/bge-reranker-base` can be enabled or disabled |
 | P1.9 | Test retrieval components | `tests/test_data.py`, `tests/test_retrieval.py` | [ ] | Loading, chunking, search, ranking and edge-case tests pass |
 
 **Part 1 completion:** Both indexes work, hybrid retrieval is validated with and without reranking, and source metadata is preserved.
@@ -98,3 +98,4 @@ Add one line per entry, newest at the bottom. Types: `Available` (something is r
 | 2026-12-08 | Part 1 | Available | P1.3/P1.4 done: 22454 chunks in data/processed/chunks.jsonl, embeddings in chunk_embeddings.npy (384-d). chunk_id format doc_XXXXX_NN_cNNN. Docs truncated at 50k chars. Env must be Python 3.12 or 3.13. |
 | 2026-12-08 | Part 1 | Available | P1.5/P1.6/P1.7 done: search() is real (vector + BM25 + RRF), no STUB chunks. Needs data/processed/ and storage/ locally (see README). |
 | 2026-12-08 | Part 1 | Contract change | search() gains optional exclude_claim_ids (set of 5-digit claim IDs) for the no_test config; use get_test_claim_ids(). Backward compatible. rerank ignored until P1.8. |
+| 2026-12-08 | Part 1 | Available | P1.8 done: search(rerank=True) reranks the top 30 RRF candidates with BAAI/bge-reranker-base. Defaults in config.py (RERANK_ENABLED=False, FINAL_TOP_K=5). Raises RuntimeError if index missing. Reranker needs ~1 GB download and several GB of free RAM; scores are in 0-1 and not comparable with RRF scores. |

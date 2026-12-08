@@ -4,6 +4,7 @@ import pytest
 from src import config
 from src.retrieval.hybrid_search import search
 from src.retrieval.hybrid_search import rrf_fuse
+from src.retrieval.reranker import rerank_scores
 
 from src.retrieval.bm25_search import build_bm25_index, search_bm25
 from src.retrieval.vector_store import build_vector_index, search_vector
@@ -66,3 +67,22 @@ def test_search_real_index():
     assert [r.rank for r in res] == [1, 2, 3]
     assert all(r.filename != "STUB" for r in res)
     assert search("", top_k=3) == []
+
+
+def test_rerank_scores_empty():
+    assert rerank_scores("claim", []) == []
+
+
+@pytest.mark.skipif(not config.BM25_FILE.exists(), reason="index absent")
+def test_search_with_and_without_rerank():
+    plain = search("Do vaccines cause autism?", rerank=False, top_k=3)
+    reranked = search("Do vaccines cause autism?", rerank=True, top_k=3)
+    assert len(plain) == len(reranked) == 3
+    assert [r.rank for r in reranked] == [1, 2, 3]
+    assert reranked[0].score >= reranked[1].score >= reranked[2].score
+
+
+@pytest.mark.skipif(not config.BM25_FILE.exists(), reason="index absent")
+def test_search_excludes_claims():
+    res = search("Do vaccines cause autism?", top_k=5, exclude_claim_ids={"41808"})
+    assert all(not r.document_id.startswith("doc_41808_") for r in res)
