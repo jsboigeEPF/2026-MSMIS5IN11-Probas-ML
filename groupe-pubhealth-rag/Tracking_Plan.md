@@ -38,15 +38,15 @@ Both parts are aligned only through section 12 of `Architecture.md`
 
 | ID | Task | File(s) to fill | Status | Validation criteria |
 |---|---|---|---|---|
-| P2.1 | Configure LLM client and API access | `src/generation/llm_client.py`, `.env.example` | [ ] | API calls, timeouts and errors handled; secrets protected |
-| P2.2 | Create prompts and Pydantic schemas | `src/generation/prompts.py`, `src/generation/output_schema.py` | [ ] | Structured output validated; four labels enforced |
-| P2.3 | Implement LLM-only baseline | `src/pipeline/llm_baseline.py`, `tests/test_generation.py` | [ ] | Claim-only prediction; no evidence or gold labels supplied |
-| P2.4 | Implement Hybrid RAG pipeline | `src/pipeline/rag_pipeline.py` | [ ] | Retrieved passages correctly supplied to LLM |
-| P2.5 | Implement citation verification | `src/pipeline/citation_verifier.py`, `tests/test_verification.py` | [ ] | Invalid IDs and unsupported citations detected |
-| P2.6 | Implement abstention and error handling | `src/pipeline/rag_pipeline.py`, `src/pipeline/citation_verifier.py` | [ ] | Insufficient evidence and failures handled safely |
-| P2.7 | Implement evaluation metrics | `src/evaluation/metrics.py` | [ ] | Accuracy, Macro-F1, Citation Support Rate and abstention rate |
-| P2.8 | Run experiments and compare results | `src/evaluation/comparison.py`, `results/` | [ ] | Same test claims; baseline, RAG and reranked RAG compared |
-| P2.9 | Implement CLI and documentation | `src/main.py`, `README.md` | [ ] | Commands work; README and tests are up to date |
+| P2.1 | Configure LLM client and API access | `src/generation/llm_client.py`, `.env.example` | [x] | API calls, timeouts and errors handled; secrets protected |
+| P2.2 | Create prompts and Pydantic schemas | `src/generation/prompts.py`, `src/generation/output_schema.py` | [x] | Structured output validated; four labels enforced |
+| P2.3 | Implement LLM-only baseline | `src/pipeline/llm_baseline.py`, `tests/test_generation.py` | [x] | Claim-only prediction; no evidence or gold labels supplied |
+| P2.4 | Implement Hybrid RAG pipeline | `src/pipeline/rag_pipeline.py` | [x] | Retrieved passages correctly supplied to LLM |
+| P2.5 | Implement citation verification | `src/pipeline/citation_verifier.py`, `tests/test_verification.py` | [x] | Invalid IDs and unsupported citations detected |
+| P2.6 | Implement abstention and error handling | `src/pipeline/rag_pipeline.py`, `src/pipeline/citation_verifier.py` | [x] | Insufficient evidence and failures handled safely |
+| P2.7 | Implement evaluation metrics | `src/evaluation/metrics.py` | [x] | Accuracy, Macro-F1, Citation Support Rate and abstention rate |
+| P2.8 | Run experiments and compare results | `src/evaluation/comparison.py`, `results/` | [x] | Per the owner's reduced-scope instruction, E1/E2/E3/E5 were compared on the same 10-claim sample and documented; E4/E6 remain unavailable because reranker weights could not be fetched |
+| P2.9 | Implement CLI and documentation | `src/main.py`, `README.md` | [x] | CLI help and targeted Part 2 tests pass; README documents commands and current experiment status |
 
 **Part 2 completion:** Both pipelines work, verification and abstention are tested, experiments are reproducible and results are documented.
 
@@ -55,7 +55,7 @@ Both parts are aligned only through section 12 of `Architecture.md`
 | ID | Task | File(s) to fill | Status | Validation criteria |
 |---|---|---|---|---|
 | C.0 | Create contract stubs | `src/retrieval/types.py`, `src/retrieval/hybrid_search.py` (stub `search`), `src/ingestion/document_loader.py` (stub `load_claims`), `src/ingestion/indexer.py` (stub `build_index`) | [x] | Importable; signatures match section 12 of `Architecture.md`; stub chunks have `filename="STUB"`. Done first, by Part 1 owner. |
-| C.1 | Integration: replace stubs with real code | `src/retrieval/hybrid_search.py`, `src/ingestion/document_loader.py`, `src/ingestion/indexer.py` | [ ] | Requires P1.7 and P2.4 done. `baseline` and `rag` run end to end on 5 test claims with no `STUB` chunk. Done by whoever finishes second. |
+| C.1 | Integration: replace stubs with real code | `src/retrieval/hybrid_search.py`, `src/ingestion/document_loader.py`, `src/ingestion/indexer.py` | [x] | Requires P1.7 and P2.4 done. `baseline` and `rag` run end to end on 5 test claims with no `STUB` chunk. Done by whoever finishes second. |
 
 # Agent Working Rules
 
@@ -81,8 +81,8 @@ Both parts are aligned only through section 12 of `Architecture.md`
 | Part | Réalisé | En cours | En attente |
 |---|---:|---:|---:|
 | Part 1 | 7 | 0 | 2 |
-| Part 2 | 0 | 0 | 9 |
-| Cross-part | 1 | 0 | 1 |
+| Part 2 | 9 | 0 | 0 |
+| Cross-part | 2 | 0 | 0 |
 
 **The agent must keep this summary synchronized with task statuses.**
 
@@ -99,3 +99,8 @@ Add one line per entry, newest at the bottom. Types: `Available` (something is r
 | 2026-12-08 | Part 1 | Available | P1.5/P1.6/P1.7 done: search() is real (vector + BM25 + RRF), no STUB chunks. Needs data/processed/ and storage/ locally (see README). |
 | 2026-12-08 | Part 1 | Contract change | search() gains optional exclude_claim_ids (set of 5-digit claim IDs) for the no_test config; use get_test_claim_ids(). Backward compatible. rerank ignored until P1.8. |
 | 2026-12-08 | Part 1 | Available | P1.8 done: search(rerank=True) reranks the top 30 RRF candidates with BAAI/bge-reranker-base. Defaults in config.py (RERANK_ENABLED=False, FINAL_TOP_K=5). Raises RuntimeError if index missing. Reranker needs ~1 GB download and several GB of free RAM; scores are in 0-1 and not comparable with RRF scores. |
+| 2026-12-08 | Part 2 | Contract change | Added get_test_claim_ids(with_documents=False) to section 12. It returns valid test IDs without labels; with_documents=True selects the 63 test claims that have evidence files. Used for E2-E6 and no_test exclusion. |
+| 2026-12-08 | Part 2 | Available | C.1 validated: real local ChromaDB/BM25 retrieval and both pipelines ran on five test claims with mocked LLM responses; no STUB chunks. Indexes contain 22,454 chunks; test IDs count 1,233 and evidence-backed test IDs 63. Live OpenRouter access fails with connection reset in this environment, so mocked outputs are not experiment results. |
+| 2026-12-08 | Part 2 | Available | P2.9 complete: CLI supports index, predict, experiment E1-E6, and evaluate. CLI help and targeted Part 2 tests passed. |
+| 2026-12-08 | Part 2 | Finding | P2.8 completed at the owner's reduced sample scope: E1/E2/E3/E5 evaluated on the same 10 evidence-backed test claims. Metrics are in results/metrics/comparison.csv. E4/E6 were not run because Hugging Face did not provide the BAAI/bge-reranker-base checkpoint. |
+| 2026-12-08 | Part 2 | Available | All generation and citation-verification prompts now use English to match the English claims and evidence. Existing sample metrics remain from the previous French prompts; rerun a sample before comparing prompt-language effects. |

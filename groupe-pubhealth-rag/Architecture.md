@@ -190,14 +190,12 @@ original PUBHEALTH files in `data/`; do not move or duplicate them
 unless there is a concrete reason.
 
 ```text
-health-fact-checker/
-├── data/
-│   ├── train.tsv
-│   ├── dev.tsv
-│   ├── test.tsv
-│   └── PUBHEALTH_EVIDENCE_DOCS/
-│       └── *.txt
-│
+groupe-pubhealth-rag/
+├── data/                  # non versionné (voir .gitignore)
+│   ├── pubhealth/         # train.tsv, dev.tsv, test.tsv
+│   ├── sources/PUBHEALTH_EVIDENCE_DOCS/   # doc_<CLAIM_ID>_<N>.txt
+│   └── processed/         # données transformées
+
 ├── storage/                     # Generated indexes; not versioned
 │   ├── chroma_db/
 │   └── bm25_index/
@@ -382,6 +380,7 @@ def search(claim: str, rerank: bool | None = None,
 
 # src/ingestion/document_loader.py
 def load_claims(split: str, with_labels: bool = False) -> pandas.DataFrame: ...
+def get_test_claim_ids(with_documents: bool = False) -> set[str]: ...
 
 # src/ingestion/indexer.py
 def build_index(force: bool = False) -> None: ...
@@ -399,6 +398,8 @@ Behaviour:
   `claim_id` (str), `claim` (str), and `label` only if
   `with_labels=True`. Only the evaluation code uses `with_labels=True`.
   Prediction code must never request labels.
+- `get_test_claim_ids`: returns valid test claim IDs without loading labels.
+  With `with_documents=True`, returns only IDs with at least one evidence file.
 - `build_index`: builds ChromaDB and BM25 indexes in `storage/`;
   skips the build if indexes exist, unless `force=True`.
 - `chunk_id` is an opaque string. Part 2 must not parse it.

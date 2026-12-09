@@ -22,6 +22,20 @@ def load_claims(split: str, with_labels: bool = False) -> pd.DataFrame:
         df = df.drop(columns=LEAKY_COLUMNS)
     return df
 
+
+def get_test_claim_ids(with_documents: bool = False) -> set[str]:
+    """Return valid test claim IDs, optionally limited to claims with evidence files."""
+    test_ids = {claim_id.zfill(5) for claim_id in load_claims("test")["claim_id"]}
+    if not with_documents or not DOCS_DIR.exists():
+        return test_ids if not with_documents else set()
+
+    evidence_ids = set()
+    for path in DOCS_DIR.glob("*.txt"):
+        match = DOC_NAME_PATTERN.match(path.name)
+        if match:
+            evidence_ids.add(match.group(1).zfill(5))
+    return test_ids & evidence_ids
+
 def clean_text(text: str) -> str:
     """Normalise les fins de ligne et les espaces, en gardant les paragraphes."""
     text = text.replace("\r\n", "\n").replace("\r", "\n")

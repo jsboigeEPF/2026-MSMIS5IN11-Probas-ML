@@ -87,7 +87,7 @@ Même structure pour la baseline et le RAG :
 
 - Embeddings : `BAAI/bge-small-en-v1.5` (à valider).
 - Reranking : `BAAI/bge-reranker-base` (optionnel, à valider).
-- LLM : fournisseur et modèle à décider.
+- LLM : OpenRouter, modele `deepseek/deepseek-v4.1-flash`.
 
 ## Installation
 
@@ -107,17 +107,23 @@ pip install -r requirements.txt
 - `data/pubhealth/train.tsv`, `dev.tsv`, `test.tsv`
 - `data/sources/PUBHEALTH_EVIDENCE_DOCS/doc_*.txt` (4 200 fichiers, un seul niveau)
 
-**Configuration :** copier `.env.example` vers `.env` puis renseigner localement les valeurs (clé API du LLM). Ne jamais commiter `.env`.
+**Configuration :** copier `.env.example` vers `.env`, renseigner `KEY_OPENROUTER` et `OPENROUTER_MODEL`, puis garder `.env` local et non versionne.
 
 ## Utilisation
 
-Commandes prévues, depuis `groupe-pubhealth-rag/` (certaines ne sont pas encore implémentées, voir `Tracking_Plan.md`) :
+Commandes disponibles depuis `groupe-pubhealth-rag/` :
 
 ```powershell
-python -m src.main index                    # construire ou reconstruire les index
-python -m src.main predict --mode baseline  # LLM seul
-python -m src.main predict --mode rag       # RAG hybride
-python -m src.main evaluate                 # métriques et comparaison
+python -m src.main index
+python -m src.main predict --mode baseline --split test --limit 5
+python -m src.main predict --mode rag --split test --limit 5 --no-rerank
+python -m src.main experiment --id E1
+python -m src.main experiment --id E2
+python -m src.main experiment --id E3
+python -m src.main experiment --id E4
+python -m src.main experiment --id E5
+python -m src.main experiment --id E6
+python -m src.main evaluate
 ```
 
 Exemple déjà fonctionnel : charger un split sans fuite d'information.
@@ -148,7 +154,7 @@ Les tests de données sont ignorés (`skipped`) si les fichiers PUBHEALTH sont a
 - les 5 identifiants orphelins ;
 - les claims avec documents (403 / 44 / 63).
 
-Les tests de recherche, de génération et de vérification des citations seront ajoutés avec leurs tâches.
+Les tests Part 2 couvrent le client OpenRouter, les schemas, la baseline, le RAG, la verification, les metriques, le comparateur et le CLI. Le test C.1 utilise la recherche reelle avec reponses LLM simulees; ses sorties ne sont pas des resultats d'experience.
 
 ## Données PUBHEALTH (inspection)
 
@@ -171,7 +177,9 @@ Les tests de recherche, de génération et de vérification des citations seront
 
 ## Résultats et évaluation
 
-**Statut : expériences non lancées** (elles démarrent après l'intégration des deux parties, tâche C.1).
+**Statut : échantillon exploratoire exécuté.** La connexion OpenRouter fonctionne. E1, E2, E3 et E5 ont été exécutées sur les mêmes 10 claims de test avec documents. E4 et E6 restent à lancer : le poids du reranker `BAAI/bge-reranker-base` n'a pas pu être téléchargé depuis Hugging Face.
+
+Les prompts utilisés pour les scores ci-dessous étaient en français. Les prompts du code sont maintenant en anglais pour s'aligner sur les claims et les preuves; les scores n'ont pas encore été recalculés après ce changement.
 
 ### Protocole prévu
 
@@ -202,7 +210,16 @@ Accuracy, macro-F1, précision et rappel (par classe et en macro), Citation Supp
 
 | Expérience | Accuracy | Macro-F1 | Citation Support Rate | Abstention |
 |---|---:|---:|---:|---:|
-| E0 à E6 | à compléter | à compléter | à compléter | à compléter |
+| E1 — LLM seul, test échantillonné | 0.400 | 0.254 | — | 0.200 |
+| E2 — LLM seul, claims avec documents | 0.400 | 0.233 | — | 0.400 |
+| E3 — RAG sans reranking, index `full` | 0.200 | 0.125 | 1.000 | 0.500 |
+| E4 — RAG avec reranking, index `full` | — | — | — | — |
+| E5 — RAG sans reranking, index `no_test` | 0.100 | 0.083 | 1.000 | 0.900 |
+| E6 — RAG avec reranking, index `no_test` | — | — | — | — |
+
+Ces scores portent sur un échantillon déterministe de 10 claims parmi les 63 claims de test avec documents; ils sont exploratoires et ne représentent pas le test complet. E4 et E6 sont indisponibles tant que le modèle de reranking ne peut pas être téléchargé. Les sorties détaillées sont dans `results/predictions/` et `results/metrics/`. Les 66 lignes excédentaires du run E1 interrompu sont conservées dans `results/predictions/E1_partial_run_archive.jsonl`; le fichier `E1.jsonl` contient les 10 prédictions évaluées.
+
+Pour reproduire cet échantillon : `python -m src.main experiment --id E1 --limit 10` (idem pour E2, E3 et E5), puis `python -m src.main evaluate --experiments E1 E2 E3 E5 --limit 10`.
 
 Les exemples défavorables seront présentés au même titre que les exemples favorables.
 
