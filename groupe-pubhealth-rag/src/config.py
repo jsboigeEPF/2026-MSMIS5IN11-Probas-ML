@@ -21,6 +21,10 @@ CHUNK_OVERLAP_WORDS = 55
 MAX_CHUNK_CHARS = 2500      # garde-fou : un chunk ne dépasse jamais cette taille
 MAX_DOC_CHARS = 50_000      # les documents plus longs sont tronqués avant découpage
 
+# Documents sans contenu (page d'erreur Twitter), écartés avant le découpage
+BOILERPLATE_MARKERS = ("JavaScript is disabled in your browser",)
+BOILERPLATE_MAX_CHARS = 300
+
 # Embeddings
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "

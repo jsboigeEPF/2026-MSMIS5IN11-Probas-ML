@@ -1,0 +1,7 @@
+model,precision,recall,macro_f1,accuracy,source
+BERT (rand. sents.),38.97,39.38,39.16,20.99,Kotonya & Toni 2020 Table 4
+BERT (all sents.),56.50,56.50,56.50,55.40,Kotonya & Toni 2020 Table 4
+BERT (top k sents.),77.39,54.77,63.93,66.02,Kotonya & Toni 2020 Table 4
+SciBERT,75.69,66.20,70.52,69.73,Kotonya & Toni 2020 Table 4
+BioBERT 1.0,73.93,57.57,64.57,65.18,Kotonya & Toni 2020 Table 4
+BioBERT 1.1,75.04,61.68,67.48,68.89,Kotonya & Toni 2020 Table 4

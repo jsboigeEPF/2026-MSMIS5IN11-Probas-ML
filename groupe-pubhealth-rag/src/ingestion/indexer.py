@@ -36,7 +36,9 @@ def chunk_text(
         chunks.append(" ".join(words[start:end])[:max_chars])
         if end >= n:
             break
-        start = max(end - overlap_words, start + 1)
+        # chevauchement proportionnel à la taille réelle de la fenêtre
+        overlap = min(overlap_words, (end - start) * overlap_words // size_words)
+        start = max(end - overlap, start + 1)
     return chunks
 
 
@@ -51,15 +53,21 @@ def build_chunks(
 
     chunk_id = <document_id>_c<index sur 3 chiffres> : unique et stable
     pour une configuration de chunking donnée. Le nombre de documents tronqués
-    est conservé dans df.attrs["truncated_docs"].
+    est conservé dans df.attrs["truncated_docs"] Les documents sans contenu (BOILERPLATE_MARKERS) sont écartés ; leur nombre est dans df.attrs["boilerplate_docs"]..
     """
     if documents is None:
         documents = load_documents()
 
     rows = []
     truncated = 0
+    skipped = 0
     for doc in documents.itertuples(index=False):
         text = doc.text
+        if len(text) < config.BOILERPLATE_MAX_CHARS and any(
+            m in text for m in config.BOILERPLATE_MARKERS
+        ):
+            skipped += 1
+            continue
         if len(text) > max_doc_chars:
             text = text[:max_doc_chars]
             truncated += 1
@@ -77,6 +85,7 @@ def build_chunks(
 
     df = pd.DataFrame(rows, columns=CHUNK_COLUMNS)
     df.attrs["truncated_docs"] = truncated
+    df.attrs["boilerplate_docs"] = skipped
     return df
 
 

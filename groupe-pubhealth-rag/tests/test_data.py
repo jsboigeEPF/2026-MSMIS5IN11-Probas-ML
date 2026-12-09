@@ -4,8 +4,11 @@ Les données ne sont pas dans Git : si elles manquent, les tests sont ignorés.
 """
 import re
 from pathlib import Path
-
+from src.ingestion.document_loader import get_test_claim_ids
 import pytest
+from src.ingestion.document_loader import clean_text, load_documents
+from src import config
+from src.ingestion.indexer import chunk_text
 
 from src.ingestion.document_loader import (
     DATA_DIR,
@@ -103,8 +106,6 @@ def test_orphan_ids():
 def test_claims_with_documents(split):
     assert len(split_ids(split) & doc_claim_ids()) == EXPECTED_CLAIMS_WITH_DOCS[split]
 
-from src.ingestion.document_loader import clean_text, load_documents
-
 
 def test_clean_text_normalizes_whitespace():
     assert clean_text("  a  \r\n\r\n\r\n\r\n b \n") == "a\n\nb"
@@ -132,7 +133,6 @@ def test_load_documents_real_corpus():
     assert df["document_id"].is_unique
     assert df["claim_id"].nunique() <= 515
 
-from src.ingestion.document_loader import clean_text, load_documents
 
 
 def test_clean_text_normalizes_whitespace():
@@ -161,3 +161,24 @@ def test_load_documents_real_corpus():
     assert df.attrs["skipped"]["empty"] == 6
     assert df["document_id"].is_unique
     assert df["claim_id"].nunique() <= 515
+
+@needs_tsv
+def test_get_test_claim_ids():
+    ids = get_test_claim_ids()
+    assert len(ids) == 1233
+    assert all(len(i) == 5 for i in ids)
+
+def test_chunk_text_long_words_do_not_explode():
+    # 5 000 mots de 40 caractères (≈ texte sans espaces : PDF mal converti)
+    text = " ".join(["x" * 40] * 5000)
+    chunks = chunk_text(text)
+    # un découpage sain donne de l'ordre de 100 chunks, pas un millier
+    assert len(chunks) < 2 * len(text) / config.MAX_CHUNK_CHARS + 5
+
+
+def test_chunk_text_normal_text_keeps_overlap():
+    text = " ".join(["abcde"] * 1000)
+    chunks = chunk_text(text, size_words=350, overlap_words=55)
+    assert len(chunks) == 4
+    assert [len(c.split()) for c in chunks[:3]] == [350, 350, 350]
+    assert chunks[1].split()[:55] == chunks[0].split()[-55:]

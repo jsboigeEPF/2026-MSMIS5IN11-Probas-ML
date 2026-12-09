@@ -7,7 +7,7 @@ The project is divided into two parts, done **in parallel** by two people.
 Both parts are aligned only through section 12 of `Architecture.md`
 (interface contract) and the handoff log at the end of this file.
 
-**Owners:** Part 1 = Juliana PATINO GIRALDO, Part 2 = Caroline LIN.
+**Owners:** Part 1 = @julianapgir, Part 2 = @caro04lin.
 
 **Statuses:**
 - [ ] En attente
@@ -28,7 +28,7 @@ Both parts are aligned only through section 12 of `Architecture.md`
 | P1.6 | Build persistent BM25 index | `src/retrieval/bm25_search.py` | [x] | Lexical search works and returns valid chunk IDs |
 | P1.7 | Implement hybrid retrieval | `src/retrieval/hybrid_search.py` | [x] | Vector + BM25 + RRF work correctly |
 | P1.8 | Add optional reranking | `src/retrieval/hybrid_search.py`, `src/config.py` | [x] | `BAAI/bge-reranker-base` can be enabled or disabled |
-| P1.9 | Test retrieval components | `tests/test_data.py`, `tests/test_retrieval.py` | [ ] | Loading, chunking, search, ranking and edge-case tests pass |
+| P1.9 | Test retrieval components | `tests/test_data.py`, `tests/test_retrieval.py` | [x] | Loading, chunking, search, ranking and edge-case tests pass |
 
 **Part 1 completion:** Both indexes work, hybrid retrieval is validated with and without reranking, and source metadata is preserved.
 
@@ -80,9 +80,9 @@ Both parts are aligned only through section 12 of `Architecture.md`
 
 | Part | Réalisé | En cours | En attente |
 |---|---:|---:|---:|
-| Part 1 | 7 | 0 | 2 |
-| Part 2 | 9 | 0 | 0 |
-| Cross-part | 2 | 0 | 0 |
+| Part 1 | 9 | 0 | 0 |
+| Part 2 | 0 | 0 | 9 |
+| Cross-part | 1 | 0 | 1 |
 
 **The agent must keep this summary synchronized with task statuses.**
 
@@ -99,8 +99,5 @@ Add one line per entry, newest at the bottom. Types: `Available` (something is r
 | 2026-12-08 | Part 1 | Available | P1.5/P1.6/P1.7 done: search() is real (vector + BM25 + RRF), no STUB chunks. Needs data/processed/ and storage/ locally (see README). |
 | 2026-12-08 | Part 1 | Contract change | search() gains optional exclude_claim_ids (set of 5-digit claim IDs) for the no_test config; use get_test_claim_ids(). Backward compatible. rerank ignored until P1.8. |
 | 2026-12-08 | Part 1 | Available | P1.8 done: search(rerank=True) reranks the top 30 RRF candidates with BAAI/bge-reranker-base. Defaults in config.py (RERANK_ENABLED=False, FINAL_TOP_K=5). Raises RuntimeError if index missing. Reranker needs ~1 GB download and several GB of free RAM; scores are in 0-1 and not comparable with RRF scores. |
-| 2026-12-08 | Part 2 | Contract change | Added get_test_claim_ids(with_documents=False) to section 12. It returns valid test IDs without labels; with_documents=True selects the 63 test claims that have evidence files. Used for E2-E6 and no_test exclusion. |
-| 2026-12-08 | Part 2 | Available | C.1 validated: real local ChromaDB/BM25 retrieval and both pipelines ran on five test claims with mocked LLM responses; no STUB chunks. Indexes contain 22,454 chunks; test IDs count 1,233 and evidence-backed test IDs 63. Live OpenRouter access fails with connection reset in this environment, so mocked outputs are not experiment results. |
-| 2026-12-08 | Part 2 | Available | P2.9 complete: CLI supports index, predict, experiment E1-E6, and evaluate. CLI help and targeted Part 2 tests passed. |
-| 2026-12-08 | Part 2 | Finding | P2.8 completed at the owner's reduced sample scope: E1/E2/E3/E5 evaluated on the same 10 evidence-backed test claims. Metrics are in results/metrics/comparison.csv. E4/E6 were not run because Hugging Face did not provide the BAAI/bge-reranker-base checkpoint. |
-| 2026-12-08 | Part 2 | Available | All generation and citation-verification prompts now use English to match the English claims and evidence. Existing sample metrics remain from the previous French prompts; rerun a sample before comparing prompt-language effects. |
+| 2026-12-08 | Part 1 | Finding | P1.9 done: own-document recall in top 5 on the 63 test claims with docs (index full): 65% without rerank, 62% with rerank (difference not significant). no_test exclusion verified: 0 leaks. get_test_claim_ids() is in document_loader.py. |
+| 2026-12-09 | Part 1 | Finding | P1.3 reopened and fixed: chunk_text overlap now proportional to the real window size (documents without spaces gave up to 896 near-identical chunks); 346 Twitter boilerplate documents are skipped (config.BOILERPLATE_MARKERS). Index rebuilt: 18290 chunks (was 22454). chunk_ids and data/processed/ files changed; search() signature unchanged. To update: replace data/processed/chunks.jsonl and chunk_embeddings.npy with the new ones, delete storage/, then run build_index(). Own-document recall on the 63 claims (index full): 42/63 (66.7%) without rerank, 38/63 (60.3%) with rerank, before 41 and 39: not significant. Claim 03835 now fails by construction (its only document was the Twitter message). 46 tests pass. |

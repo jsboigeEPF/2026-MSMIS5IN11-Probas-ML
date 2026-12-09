@@ -53,3 +53,20 @@ def test_build_chunks_ids_and_metadata():
 def test_build_chunks_truncates_long_documents():
     df = build_chunks(_docs(), size_words=10, overlap_words=2, max_doc_chars=20)
     assert df.attrs["truncated_docs"] == 1
+
+def test_build_chunks_skips_boilerplate_documents():
+    docs = pd.DataFrame(
+        {
+            "document_id": ["doc_00001_00", "doc_00001_01"],
+            "claim_id": ["00001", "00001"],
+            "filename": ["doc_00001_00.txt", "doc_00001_01.txt"],
+            "text": [
+                "We've detected that JavaScript is disabled in your browser.\n"
+                "Would you like to proceed to legacy Twitter?",
+                "Un vrai texte de preuve.",
+            ],
+        }
+    )
+    df = build_chunks(docs)
+    assert set(df["document_id"]) == {"doc_00001_01"}
+    assert df.attrs["boilerplate_docs"] == 1

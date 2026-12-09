@@ -89,3 +89,7 @@ def load_documents(docs_dir: Path = DOCS_DIR) -> pd.DataFrame:
     df = pd.DataFrame(rows)
     df.attrs["skipped"] = skipped
     return df
+
+def get_test_claim_ids() -> set[str]:
+    """Identifiants (5 chiffres) des claims du split test."""
+    return set(load_claims("test")["claim_id"].str.zfill(5))

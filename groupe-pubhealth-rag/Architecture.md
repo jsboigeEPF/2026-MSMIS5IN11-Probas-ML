@@ -12,13 +12,13 @@ Use published BERT/SciBERT results from the reference paper only as
 external baselines. Do not train or reimplement these models.
 
 The application must be simple, modular, reproducible and runnable from
-the repository root.
+the project root (`groupe-pubhealth-rag/`).
 
 ## 2. Scope and data rules
 
 - Use **PUBHEALTH only**.
-- Use `data/PUBHEALTH_EVIDENCE_DOCS/` as the RAG document corpus.
-- Read `train.tsv`, `dev.tsv` and `test.tsv` from `data/`.
+- Use `data/sources/PUBHEALTH_EVIDENCE_DOCS/` as the RAG document corpus.
+- Read `train.tsv`, `dev.tsv` and `test.tsv` from `data/pubhealth/`.
 - Use the four PUBHEALTH labels: `true`, `false`, `mixture`, `unproven`.
 - Do not send reference labels, fact-checker explanations, `main_text`
   or gold answers to either LLM pipeline.
@@ -38,7 +38,7 @@ configuration changes.
 
 ```mermaid
 flowchart TD
-    A["data/PUBHEALTH_EVIDENCE_DOCS/*.txt"] --> B["Load and clean documents"]
+    A["data/sources/PUBHEALTH_EVIDENCE_DOCS/*.txt"] --> B["Load and clean documents"]
     B --> C["Split into chunks"]
     C --> D["Keep chunk IDs and source metadata"]
     C --> E["Generate embeddings"]
@@ -58,6 +58,23 @@ For each chunk, store:
 Initial chunking parameters: about 500 tokens with 75-token overlap.
 Split on paragraph boundaries where possible. Make these values
 configurable.
+
+Chunking safeguards. Windows are cut by words (350 words, 55 words of
+overlap) and by a 2,500-character guard. When the guard cuts a window
+early (text without spaces between words, for example a PDF converted
+without spaces), the overlap is reduced in proportion to the real window
+size so that the chunk still advances. The first version advanced by a
+single word and produced up to 896 near-identical chunks for one document
+(15 documents, 17 % of the index). Documents that are only a boilerplate
+error page (`config.BOILERPLATE_MARKERS`, shorter than
+`config.BOILERPLATE_MAX_CHARS`) are skipped (346 documents). Current
+index: 18,290 chunks. See `notebooks/01_retrieval_analysis.ipynb`. windows are cut by words
+(350 words, 55 words of overlap) and by a 2,500-character guard. On
+text without spaces between words (for example a PDF converted without
+spaces), the character guard cuts the window before the overlap size,
+the next chunk advances by a single word, and one document produces
+hundreds of near-identical chunks (15 documents, 17 % of the index; see
+`notebooks/01_retrieval_analysis.ipynb`). This is documented, not fixed.
 
 Use the same embedding model for document chunks and claim queries:
 `BAAI/bge-small-en-v1.5`.
@@ -186,16 +203,22 @@ label the comparison as indicative.
 ## 7. Project structure
 
 The structure below matches the current data locations. Keep the
-original PUBHEALTH files in `data/`; do not move or duplicate them
+original PUBHEALTH files where they are; do not move or duplicate them
 unless there is a concrete reason.
 
 ```text
 groupe-pubhealth-rag/
-├── data/                  # non versionné (voir .gitignore)
-│   ├── pubhealth/         # train.tsv, dev.tsv, test.tsv
-│   ├── sources/PUBHEALTH_EVIDENCE_DOCS/   # doc_<CLAIM_ID>_<N>.txt
-│   └── processed/         # données transformées
-
+├── data/                        # not versioned, except data/README.md
+│   ├── README.md                # provenance, licence, file locations
+│   ├── pubhealth/
+│   │   ├── train.tsv
+│   │   ├── dev.tsv
+│   │   └── test.tsv
+│   ├── sources/
+│   │   └── PUBHEALTH_EVIDENCE_DOCS/
+│   │       └── doc_*.txt
+│   └── processed/               # chunks.jsonl, chunk_embeddings.npy
+│
 ├── storage/                     # Generated indexes; not versioned
 │   ├── chroma_db/
 │   └── bm25_index/
@@ -204,6 +227,9 @@ groupe-pubhealth-rag/
 │   ├── predictions/
 │   ├── metrics/
 │   └── paper_results.csv
+│
+├── notebooks/
+│   └── 01_retrieval_analysis.ipynb
 │
 ├── src/
 │   ├── __init__.py
@@ -302,6 +328,7 @@ Suggested dependencies:
 - `python-dotenv`
 - `pytest`
 - `langchain-text-splitters` (only for text splitting)
+- `matplotlib` and `ipykernel` (analysis notebook)
 - the selected LLM provider's official SDK
 
 Do not add PDF dependencies unless the corpus actually contains PDFs.
@@ -310,7 +337,7 @@ Do not add LangChain orchestration if direct Python calls are sufficient.
 ## 9. Required execution flow
 
 Provide clear commands in `README.md` and make them work from the
-repository root. At minimum support:
+project root (`groupe-pubhealth-rag/`). At minimum support:
 
 1. `python -m src.main index` — build or rebuild document indexes.
 2. `python -m src.main predict --mode baseline` — run the LLM-only
@@ -406,6 +433,15 @@ Behaviour:
 - Part 2 does not read retrieval keys from `config.py` (chunking,
   candidate counts, model names). It only calls the functions above.
 
+Implementation notes (Part 1):
+
+- `claim_id` is a string; evidence documents use the 5-digit form (`str.zfill(5)`).
+- `exclude_claim_ids` simulates the `no_test` configuration. Get the IDs with `get_test_claim_ids()` from `document_loader.py`. Without it, the search uses all documents (`full`).
+- Only 63 of 1233 test claims have evidence documents.
+- `url` and `title` are always `None`: the data contains neither.
+- `chunk_id` looks like `doc_00099_01_c000` but stays opaque for Part 2.
+- Data paths: `data/pubhealth/*.tsv` and `data/sources/PUBHEALTH_EVIDENCE_DOCS/`.
+
 ### 12.2 What Part 2 provides to Part 1
 
 Nothing. Part 1 never imports from `generation/`, `pipeline/` or
@@ -414,7 +450,7 @@ section first.
 
 ### 12.3 Stubs until Part 1 is ready
 
-Task C.0 in `Tracking_plan.md` creates `types.py` and stub versions of
+Task C.0 in `Tracking_Plan.md` creates `types.py` and stub versions of
 the functions above. The stub `search` returns fixed fake chunks with
 `filename="STUB"`. Part 2 develops and tests against it. Task C.1
 replaces the stubs with the real implementation. Results computed with
@@ -423,13 +459,13 @@ replaces the stubs with the real implementation. Results computed with
 ### 12.4 Rules for working in parallel
 
 - Each person edits only the files of their part (see the file column
-  in `Tracking_plan.md`).
+  in `Tracking_Plan.md`).
 - Shared files (`config.py`, `requirements.txt`, `README.md`,
   `.env.example`): add only to your own section, never rewrite the
   other person's lines. In `config.py`, retrieval keys and LLM keys
   stay in separate blocks.
 - A change to section 12 must be written here **and** logged in the
-  handoff log of `Tracking_plan.md`. The other person's agent reads
+  handoff log of `Tracking_Plan.md`. The other person's agent reads
   both before working.
 - Facts the other part needs but the contract does not yet cover
   (for example the exact `claim_id` format found in P1.1) go in the

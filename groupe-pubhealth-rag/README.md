@@ -4,8 +4,8 @@
 
 | Membre | Contribution principale |
 |---|---|
-| [Juliana PATINO GIRALDO] (@julianapgir) | Partie 1 : traitement des données, indexation et recherche hybride |
-| [Caroline LIN] (@[caro04lin]) | Partie 2 : LLM, vérification des citations et évaluation |
+| (@julianapgir) | Partie 1 : traitement des données, indexation et recherche hybride |
+| (@caro04lin) | Partie 2 : LLM, vérification des citations et évaluation |
 
 ## Sujet
 
@@ -14,7 +14,7 @@
 - **MVP :** à partir du jeu PUBHEALTH (Kotonya & Toni, EMNLP 2020), recherche de passages dans un corpus de sources, puis classification par LLM avec citation obligatoire des passages utilisés. Nous comparons :
   1. **Baseline LLM** : l'affirmation est envoyée au LLM sans aucun document.
   2. **RAG hybride** : l'affirmation et les passages récupérés (ChromaDB + BM25 + fusion RRF, reranking optionnel) sont envoyés au LLM.
-- **Baseline supervisé externe :** les résultats BERT/SciBERT de l'article sont transcrits dans `results/paper_results.csv`. Ces modèles ne sont ni réimplémentés ni réentraînés.
+- **Baseline supervisé externe :** les résultats BERT, SciBERT et BioBERT de l'article (Table 4) sont transcrits dans `results/paper_results.csv`. Ces modèles ne sont ni réimplémentés ni réentraînés.
 - **Critères de réussite :** exactitude par rapport à la baseline sans recherche, fidélité des citations vérifiée, taux d'abstention.
 
 ## Architecture
@@ -43,12 +43,14 @@ flowchart TD
 
 ```text
 groupe-pubhealth-rag/
-├── data/                  # non versionné (voir .gitignore)
+├── data/                  # non versionné, sauf data/README.md
+│   ├── README.md          # provenance, licence, emplacement des fichiers
 │   ├── pubhealth/         # train.tsv, dev.tsv, test.tsv
 │   ├── sources/PUBHEALTH_EVIDENCE_DOCS/   # doc_<CLAIM_ID>_<N>.txt
-│   └── processed/         # données transformées
+│   └── processed/         # chunks.jsonl, chunk_embeddings.npy
 ├── storage/               # index générés (non versionnés)
 ├── results/               # prédictions, métriques, paper_results.csv
+├── notebooks/             # 01_retrieval_analysis.ipynb
 ├── src/
 │   ├── config.py          # chemins, modèles, paramètres
 │   ├── ingestion/         # chargement des données, chunking, indexation
@@ -65,7 +67,16 @@ groupe-pubhealth-rag/
 
 ### Travail en parallèle
 
-La Partie 1 (données et moteur de recherche) et la Partie 2 (LLM, vérification, évaluation) sont développées en parallèle. Elles sont alignées par le contrat d'interface de `Architecture.md` (section 12) : `RetrievedChunk`, `search()`, `load_claims()` et `build_index()`. Tant que la Partie 1 n'est pas terminée, `search()` renvoie des passages factices (`filename="STUB"`).
+La Partie 1 (données et moteur de recherche) et la Partie 2 (LLM, vérification, évaluation) sont développées en parallèle. Elles sont alignées par le contrat d'interface de `Architecture.md` (section 12) : `RetrievedChunk`, `search()`, `load_claims()` et `build_index()`. La Partie 1 est terminée : `search()` renvoie de vrais passages (plus de chunks `STUB`).
+
+### Décision de conception : un seul index, exclusion à la requête
+
+Le protocole prévoit deux configurations d'index (`full` et `no_test`). Au lieu de construire deux index, nous en construisons **un seul**, qui contient les 18 290 chunks issus de 3 848 documents (4 194 chargés, 346 écartés), et nous excluons les documents des claims de test **au moment de la requête** (paramètre `exclude_claim_ids` de `search()`, avec `get_test_claim_ids()` pour obtenir la liste).
+
+- **Index `full` :** requête sans exclusion.
+- **Index `no_test` :** requête avec `exclude_claim_ids` = identifiants des claims de test.
+
+Le résultat est équivalent à deux index séparés, sans recalculer les embeddings (environ 45 min en CPU) ni dupliquer le stockage. Les index sont persistants : ChromaDB dans `storage/chroma_db/` et BM25 dans `storage/bm25_index/` (non versionnés).
 
 ### Contrat de sortie du LLM
 
@@ -85,13 +96,13 @@ Même structure pour la baseline et le RAG :
 
 ### Modèles et services externes
 
-- Embeddings : `BAAI/bge-small-en-v1.5` (à valider).
-- Reranking : `BAAI/bge-reranker-base` (optionnel, à valider).
-- LLM : OpenRouter, modele `deepseek/deepseek-v4.1-flash`.
+- Embeddings : `BAAI/bge-small-en-v1.5` (384 dimensions).
+- Reranking : `BAAI/bge-reranker-base` (optionnel, désactivé par défaut).
+- LLM : [à compléter : fournisseur et modèle].
 
 ## Installation
 
-Prérequis : Python et Git. Python 3.12 ou 3.13 requis (torch et chromadb ne sont pas encore compatibles avec 3.15).
+Prérequis : Git et **Python 3.12 ou 3.13** (`torch` et `chromadb` ne sont pas encore compatibles avec Python 3.15).
 
 ```powershell
 git clone https://github.com/julianapgir/2026-MSMIS5IN11-Probas-ML.git
@@ -102,12 +113,21 @@ cd groupe-pubhealth-rag
 pip install -r requirements.txt
 ```
 
-**Données (non versionnées) :** télécharger PUBHEALTH et les documents de preuves ([https://epfedu-my.sharepoint.com/:f:/g/personal/juliana_patinogiraldo_epfedu_fr/IgBjeFuy1L2QSabM5qwbWczvAaCvhiiZbhhMntBQ-VkYE1A?e=jOaszZ]) puis les placer ainsi :
+**Données (non versionnées) :** télécharger PUBHEALTH et les documents de preuves depuis le [dossier OneDrive du groupe](https://epfedu-my.sharepoint.com/:f:/g/personal/juliana_patinogiraldo_epfedu_fr/IgBjeFuy1L2QSabM5qwbWczvAaCvhiiZbhhMntBQ-VkYE1A?e=jOaszZ), puis les placer ainsi (détails dans `data/README.md`) :
 
 - `data/pubhealth/train.tsv`, `dev.tsv`, `test.tsv`
 - `data/sources/PUBHEALTH_EVIDENCE_DOCS/doc_*.txt` (4 200 fichiers, un seul niveau)
 
-**Configuration :** copier `.env.example` vers `.env`, renseigner `KEY_OPENROUTER` et `OPENROUTER_MODEL`, puis garder `.env` local et non versionne.
+**Index de recherche (une seule fois) :** les index ne sont pas versionnés, chaque membre les construit localement.
+
+```powershell
+python -c "from src.ingestion.indexer import build_index; build_index()"
+```
+
+- Si `data/processed/chunks.jsonl` et `data/processed/chunk_embeddings.npy` sont présents (fournis par la Partie 1), les embeddings ne sont pas recalculés : 1 à 2 minutes.
+- Sinon, les chunks et les embeddings sont calculés : environ 45 min sur CPU.
+
+**Configuration :** copier `.env.example` vers `.env` puis renseigner localement les valeurs (clé API du LLM). Ne jamais commiter `.env`.
 
 ## Utilisation
 
@@ -126,14 +146,34 @@ python -m src.main experiment --id E6
 python -m src.main evaluate
 ```
 
-Exemple déjà fonctionnel : charger un split sans fuite d'information.
+Exemples déjà fonctionnels :
 
 ```python
-from src.ingestion.document_loader import load_claims
+from src.ingestion.document_loader import load_claims, get_test_claim_ids
+from src.retrieval.hybrid_search import search
 
-test = load_claims("test")                       # sans label, explanation, main_text, sources
-test_eval = load_claims("test", with_labels=True)  # uniquement pour calculer les métriques
+test = load_claims("test")                          # sans label, explanation, main_text, sources
+test_eval = load_claims("test", with_labels=True)   # uniquement pour calculer les métriques
+
+chunks = search("Do vaccines cause autism?", top_k=5)                 # index full
+chunks = search("Do vaccines cause autism?", top_k=5, rerank=True)    # avec reranking
+chunks = search("Do vaccines cause autism?", top_k=5,
+                exclude_claim_ids=get_test_claim_ids())               # index no_test
 ```
+
+## Notebook d'analyse
+
+`notebooks/01_retrieval_analysis.ipynb` (ouvrir avec le noyau Python du `.venv`) présente :
+
+1. la distribution des labels, comparée à l'article ;
+2. la longueur des documents de preuves ;
+3. la longueur des chunks et les anomalies de découpage ;
+4. un exemple de recherche BM25 ;
+5. le même exemple en recherche hybride ;
+6. le rappel du document source dans le top 5 ;
+7. trois cas d'échec de la recherche.
+
+Le rappel avec reranking n'est pas recalculé dans le notebook (lent sur CPU) : la valeur provient de `python -m src.evaluation.retrieval_check`.
 
 ## Tests
 
@@ -143,24 +183,24 @@ Commande non interactive, depuis `groupe-pubhealth-rag/` :
 python -m pytest tests/ -v
 ```
 
-Les tests de données sont ignorés (`skipped`) si les fichiers PUBHEALTH sont absents.
+Les tests qui nécessitent les données ou les index sont ignorés (`skipped`) s'ils sont absents. Le test de reranking télécharge environ 1 Go la première fois.
 
-**Résultat actuel :** `tests/test_data.py` : 19 tests passés. Ils couvrent :
+**Résultat actuel (Partie 1) :** 46 tests passés. Ils couvrent :
 
-- le nombre de lignes valides par split (9 804 / 1 214 / 1 233) ;
-- la validité des labels et l'absence de doublons de `claim_id` ;
+- le nombre de lignes valides par split (9 804 / 1 214 / 1 233), les labels, les doublons de `claim_id` ;
 - l'absence de fuite (labels, `explanation`, `main_text`, `sources` retirés par défaut) ;
-- les 4 200 documents, leurs noms et les 515 identifiants de claims ;
-- les 5 identifiants orphelins ;
-- les claims avec documents (403 / 44 / 63).
+- les 4 200 documents, les 515 identifiants de claims, les 5 identifiants orphelins, les claims avec documents (403 / 44 / 63) ;
+- le chargement et le nettoyage des documents (fichiers vides, mal nommés, dossier absent) ;
+- le chunking (fenêtres, chevauchement, taille maximale, identifiants uniques et stables) ;
+- les embeddings (dimension, normalisation, pertinence d'une requête) ;
+- la recherche BM25, vectorielle, la fusion RRF, le reranking et l'exclusion `no_test`.
 
-Les tests Part 2 couvrent le client OpenRouter, les schemas, la baseline, le RAG, la verification, les metriques, le comparateur et le CLI. Le test C.1 utilise la recherche reelle avec reponses LLM simulees; ses sorties ne sont pas des resultats d'experience.
+Les tests de génération et de vérification des citations seront ajoutés avec la Partie 2.
 
 ## Données PUBHEALTH (inspection)
 
 - **Colonnes :** `claim_id`, `claim`, `date_published`, `explanation`, `fact_checkers`, `main_text`, `sources`, `label`, `subjects`. `test.tsv` contient en plus un index parasite `Unnamed: 0`, ignoré.
 - **Lignes parasites :** les TSV contiennent des fragments de champs longs. Nous gardons uniquement les lignes dont `label` ∈ {`true`, `false`, `mixture`, `unproven`} et dont `claim_id` est numérique (lu comme texte).
-- - **Documents de preuves :** 4 194 documents chargés sur 4 200 (6 fichiers vides écartés). Les textes sont des pages web brutes (menus et éléments de navigation inclus), sans titre ni URL séparés. Leur longueur est très inégale (médiane d'environ 3 300 caractères, maximum d'environ 14,5 millions).
 
 | Split | Lignes lues | Lignes valides | Écartées | Claims avec documents |
 |---|---:|---:|---:|---:|
@@ -168,31 +208,47 @@ Les tests Part 2 couvrent le client OpenRouter, les schemas, la baseline, le RAG
 | dev | 1 221 | 1 214 | 7 | 44 |
 | test | 1 235 | 1 233 | 2 | 63 |
 
+- **Distribution des labels (3 splits cumulés, 12 251 claims) :** `true` 6 306, `false` 3 769, `mixture` 1 799, `unproven` 377 (3,1 %). Les proportions sont proches de celles de l'article.
 - **Lien claim ↔ documents :** `CLAIM_ID` sur 5 chiffres (`zfill(5)`) ; l'indice `<N>` ne commence pas toujours à 00.
 - **Couverture :** les 4 200 documents couvrent 515 identifiants de claims, soit environ 5 % du jeu.
 - **Identifiants orphelins :** 5 identifiants (`13890`, `18462`, `31214`, `37294`, `39553`) ont des documents mais aucun claim valide dans les splits. Ils sont à examiner.
-- **Chunking :** découpage par fenêtres de mots (350 mots ≈ 500 tokens, chevauchement de 55 mots ≈ 75 tokens, approximation sans tokenizer), garde-fou de 2 500 caractères par chunk. Les documents de plus de 50 000 caractères sont tronqués pour éviter qu'un seul document (jusqu'à 14,5 millions de caractères) domine l'index. Les paramètres sont dans `src/config.py`. Le texte des pages web n'est pas débarrassé de ses menus et éléments de navigation.
-- **Résultat du chunking :** 22 454 chunks (longueur moyenne d'environ 2 000 caractères), 184 documents tronqués à 50 000 caractères.
+- **Documents de preuves :** 4 194 documents chargés sur 4 200 (6 fichiers vides écartés). Les textes sont des pages web brutes (menus et éléments de navigation inclus), sans titre ni URL séparés (`title` et `url` valent toujours `None`). Leur longueur est très inégale (médiane : 3 287 caractères, moyenne : 17 358, maximum : 14 588 037). 6 documents présentent des problèmes d'encodage (mojibake), non corrigés.
+- **Chunking :** découpage par fenêtres de mots (350 mots ≈ 500 tokens, chevauchement de 55 mots ≈ 75 tokens, approximation sans tokenizer), garde-fou de 2 500 caractères par chunk. Les documents de plus de 50 000 caractères sont tronqués (184 documents) . Avant la correction du découpage, ces documents produisaient 7 196 chunks (32 % de l'index) ; leur part actuelle n'a pas été recalculée. Le chevauchement est réduit proportionnellement quand la fenêtre est arrêtée par le garde-fou de caractères. Les 346 documents qui ne sont que le message de page Twitter (`BOILERPLATE_MARKERS`) sont écartés avant le découpage.. Les paramètres sont dans `src/config.py`. Le texte des pages web n'est pas débarrassé de ses menus.
+- **Résultat du chunking :** 18 290 chunks issus de 3 848 documents (22 454 chunks et 4 194 documents avant la correction du découpage et le filtrage des pages Twitter). 2 209 chunks (12,1 %) atteignent encore le garde-fou de 2 500 caractères ; 249 chunks font moins de 150 caractères. Aucun document ne dépasse 34 chunks. La longueur moyenne n'a pas été recalculée.
 - **Embeddings :** `BAAI/bge-small-en-v1.5` (384 dimensions, vecteurs normalisés). Préfixe de requête BGE pour les affirmations, aucun préfixe pour les passages. Les vecteurs sont stockés dans `data/processed/` (non versionné).
 
 ## Résultats et évaluation
 
-**Statut : échantillon exploratoire exécuté.** La connexion OpenRouter fonctionne. E1, E2, E3 et E5 ont été exécutées sur les mêmes 10 claims de test avec documents. E4 et E6 restent à lancer : le poids du reranker `BAAI/bge-reranker-base` n'a pas pu être téléchargé depuis Hugging Face.
+**Statut : expériences LLM non lancées** (elles démarrent après l'intégration des deux parties, tâche C.1). Seule la qualité de la recherche a été mesurée.
 
-Les prompts utilisés pour les scores ci-dessous étaient en français. Les prompts du code sont maintenant en anglais pour s'aligner sur les claims et les preuves; les scores n'ont pas encore été recalculés après ce changement.
+### Résultats de la recherche (P1.9)
+
+Mesure : pour chaque claim de test ayant des documents (63), un chunk de son propre document figure-t-il dans le top 5 ? Cette mesure ne porte que sur l'index `full` (en `no_test`, le document propre est exclu par construction) et n'utilise aucun label. Commande : `python -m src.evaluation.retrieval_check`.
+
+| Configuration | Claims | Document source dans le top 5 | Rappel | Avant correction |
+|---|---:|---:|---:|---:|
+| Hybride sans reranking | 63 | 42 | 67 % | 41 (65 %) |
+| Hybride avec reranking | 63 | 38 | 60 % | 39 (62 %) |
+
+- La correction du découpage ne change pas le rappel de façon significative (±1 claim sur 63) ; son effet porte sur la propreté de l'index. Le claim `03835` échoue par construction : son seul document était le message Twitter, désormais écarté.
+
+- Vérification de l'exclusion `no_test` sur 20 claims : **0 fuite**.
+- Avec 63 claims, l'écart de 2 claims entre les deux configurations n'est pas significatif.
+- Limite : cette mesure vérifie la présence du document source, pas l'utilité des passages pour le verdict. Un reranker peut promouvoir un passage pertinent d'un autre document, compté ici comme un échec.
+- Sur les 3 échecs examinés dans le notebook (sur 22), le document propre du claim est lui-même inutilisable (page d'erreur, titre de 33 caractères, titres d'actualité sans rapport). Les 19 autres échecs n'ont pas été examinés.
 
 ### Protocole prévu
 
-Seuls 63 claims de test ont des documents. Deux configurations d'index sont comparées :
+Seuls 63 claims de test ont des documents. Deux configurations sont comparées :
 
 | Index | Contenu | Usage |
 |---|---|---|
-| `full` | les 4 200 documents | cas favorable : la source du claim est disponible |
-| `no_test` | documents des claims de test retirés | cas honnête : aucune source exacte du claim |
+| `full` | les 4 194 documents chargés | cas favorable : la source du claim est disponible |
+| `no_test` | documents des claims de test exclus à la requête | cas honnête : aucune source exacte du claim |
 
 | # | Système | Claims évalués | Index |
 |---|---|---|---|
-| E0 | BERT/SciBERT (article) | test complet | résultats transcrits |
+| E0 | BERT/SciBERT/BioBERT (article) | test complet | résultats transcrits |
 | E1 | LLM seul | 1 233 (test complet) | aucun |
 | E2 | LLM seul | 63 | aucun |
 | E3 | RAG hybride sans reranking | 63 | `full` |
@@ -206,7 +262,7 @@ La différence E3/E4 contre E5/E6 sépare ce que le système réussit parce qu'i
 
 Accuracy, macro-F1, précision et rappel (par classe et en macro), Citation Support Rate (fidélité des citations) et taux d'abstention. Une abstention compte comme une prédiction incorrecte (lecture stricte, à confirmer) ; nous rapportons aussi l'accuracy sur les réponses non abstenues et la couverture.
 
-### Résultats
+### Résultats des expériences
 
 | Expérience | Accuracy | Macro-F1 | Citation Support Rate | Abstention |
 |---|---:|---:|---:|---:|
@@ -229,28 +285,32 @@ Les exemples défavorables seront présentés au même titre que les exemples fa
 
 - **Petit échantillon :** seuls 63 des 1 233 claims de test ont des documents. Les résultats du RAG seront bruités et peu de claims `unproven` sont présents.
 - **Classes déséquilibrées :** `unproven` ≈ 3 %. L'accuracy seule est trompeuse.
-- **Corpus non indépendant du benchmark :** les documents sont rattachés à des claims précis, y compris des claims de test, d'où l'index `no_test`.
+- **Corpus non indépendant du benchmark :** les documents sont rattachés à des claims précis, y compris des claims de test, d'où la configuration `no_test`.
+- **Qualité des textes :** pages web brutes avec menus, documents tronqués à 50 000 caractères, quelques problèmes d'encodage. Sur 4 194 documents, 583 (13,9 %) font moins de 150 caractères ; 346 d'entre eux sont le même message de page Twitter (« JavaScript is disabled… »). Seul un échantillon de 8 documents courts a été lu. Les 346 documents du message Twitter sont écartés avant le découpage ; les autres documents courts ne sont pas filtrés.
+- **Anomalie de découpage (corrigée) :** avant correction, 15 documents d'au moins 5 000 caractères produisaient plus de 2 chunks pour 1 000 caractères et totalisaient 3 847 chunks (17,1 % de l'index) ; cas extrême : `doc_36356_21`, un PDF converti sans espaces, 896 chunks. Cause : le garde-fou de 2 500 caractères coupait la fenêtre avant les 55 mots de chevauchement, et `start = max(end - overlap_words, start + 1)` faisait avancer le chunk d'un seul mot. Le chevauchement est maintenant proportionnel (`doc_36356_21` : 24 chunks). Nous n'avons lu que le texte de ce document.
+- **Doublons dans le top 5 :** une même page web peut être rattachée à plusieurs claims (observé sur un exemple, `doc_33375_04` et `doc_41808_49`), et les chunks ne sont pas dédoublonnés. Cet effet n'est pas mesuré à l'échelle du corpus.
 - **Anti-fuite :** aucune étiquette, `explanation`, `main_text` ni `sources` du dataset n'est envoyé au LLM. Les labels de test servent uniquement au calcul des métriques.
-- **Comparaison avec l'article :** les scores BERT/SciBERT sont transcrits, non réentraînés. La comparaison est indicative si le split, le filtrage ou le protocole diffèrent.
+- **Comparaison avec l'article :** les scores BERT, SciBERT et BioBERT (Table 4 de l'article) sont transcrits dans `results/paper_results.csv`, non réentraînés. La comparaison reste **indicative** : nos fichiers contiennent 12 251 claims valides (9 804 / 1 214 / 1 233) contre 11 832 dans l'article (9 466 / 1 183 / 1 183), et nous n'avons pas identifié l'origine de cet écart. De plus, la ligne « Total » de la Table 2 de l'article n'est pas cohérente avec la somme de ses lignes par site ; nous utilisons ces dernières.
 - **Vérificateur de citations :** c'est une aide, pas une preuve médicale.
-- **Coût et dépendances externes :** appels à l'API du LLM (coût et disponibilité), téléchargement des modèles d'embedding et de reranking.
+- **Ressources :** le reranker demande un téléchargement d'environ 1 Go et plusieurs Go de RAM libre ; le calcul des embeddings prend environ 45 min sur CPU. L'API du LLM implique un coût et une dépendance externe.
 
 ### Plan B
 
 - Si le service LLM est indisponible : démonstration à partir des prédictions sauvegardées dans `results/`.
 - Si le RAG pose problème : petit modèle d'inférence textuelle (NLI) sans génération.
+- Si le reranker manque de mémoire : le désactiver (`RERANK_ENABLED = False`, valeur par défaut).
 
 ## Répartition du travail
 
-- **[Prénom Nom] (@julianapgir) :** Partie 1 (chargement et inspection des données, chunking, embeddings, ChromaDB, BM25, recherche hybride, reranking, tests de recherche).
-- **[Prénom Nom de Caroline] (@[pseudo]) :** Partie 2 (client LLM, prompts et schémas, baseline, RAG, vérification des citations, abstention, métriques, expériences, CLI).
+- **(@julianapgir) :** Partie 1 (chargement et inspection des données, chunking, embeddings, ChromaDB, BM25, recherche hybride, reranking, tests de recherche, notebook d'analyse).
+- **(@caro04lin) :** Partie 2 (client LLM, prompts et schémas, baseline, RAG, vérification des citations, abstention, métriques, expériences, CLI).
 - **Tâches communes :** contrat d'interface (C.0) et intégration (C.1).
 - **Collaboration :** un seul fork partagé, chaque membre ne modifie que les fichiers de sa partie, `git pull` avant chaque session, commits réguliers, suivi dans `Tracking_Plan.md`.
 
 ## Licence et références
 
 - **Code :** licence MIT (dépôt du cours). Chaque groupe reste responsable des licences des modèles, données et bibliothèques utilisés.
-- **Données :** PUBHEALTH ([licence à vérifier]), non redistribuées dans ce dépôt.
+- **Données :** PUBHEALTH (MIT License), non redistribuées dans ce dépôt.
 - **Modèles :** `BAAI/bge-small-en-v1.5` et `BAAI/bge-reranker-base` ([licences à vérifier]) ; LLM [à compléter].
 - **Référence :** Kotonya & Toni, *Explainable Automated Fact-Checking for Public Health Claims*, EMNLP 2020 (https://arxiv.org/abs/2010.09926).
 - **Ressources du cours :** CoursIA (séries GenAI texte, RAG et GraphRAG).
