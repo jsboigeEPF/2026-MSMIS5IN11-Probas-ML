@@ -71,12 +71,12 @@ La Partie 1 (données et moteur de recherche) et la Partie 2 (LLM, vérification
 
 ### Décision de conception : un seul index, exclusion à la requête
 
-Le protocole prévoit deux configurations d'index (`full` et `no_test`). Au lieu de construire deux index, nous en construisons **un seul**, qui contient les 22 454 chunks des 4 194 documents, et nous excluons les documents des claims de test **au moment de la requête** (paramètre `exclude_claim_ids` de `search()`, avec `get_test_claim_ids()` pour obtenir la liste).
+Le protocole prévoit deux configurations d'index (`full` et `no_test`). Au lieu de construire deux index, nous en construisons **un seul**, qui contient les 18 290 chunks issus de 3 848 documents (4 194 chargés, 346 écartés), et nous excluons les documents des claims de test **au moment de la requête** (paramètre `exclude_claim_ids` de `search()`, avec `get_test_claim_ids()` pour obtenir la liste).
 
 - **Index `full` :** requête sans exclusion.
 - **Index `no_test` :** requête avec `exclude_claim_ids` = identifiants des claims de test.
 
-Le résultat est équivalent à deux index séparés, sans recalculer les embeddings (environ 1 h 15 en CPU) ni dupliquer le stockage. Les index sont persistants : ChromaDB dans `storage/chroma_db/` et BM25 dans `storage/bm25_index/` (non versionnés).
+Le résultat est équivalent à deux index séparés, sans recalculer les embeddings (environ 45 min en CPU) ni dupliquer le stockage. Les index sont persistants : ChromaDB dans `storage/chroma_db/` et BM25 dans `storage/bm25_index/` (non versionnés).
 
 ### Contrat de sortie du LLM
 
@@ -125,7 +125,7 @@ python -c "from src.ingestion.indexer import build_index; build_index()"
 ```
 
 - Si `data/processed/chunks.jsonl` et `data/processed/chunk_embeddings.npy` sont présents (fournis par la Partie 1), les embeddings ne sont pas recalculés : 1 à 2 minutes.
-- Sinon, les chunks et les embeddings sont calculés : environ 1 h 15 sur CPU.
+- Sinon, les chunks et les embeddings sont calculés : environ 45 min sur CPU.
 
 **Configuration :** copier `.env.example` vers `.env` puis renseigner localement les valeurs (clé API du LLM). Ne jamais commiter `.env`.
 
@@ -179,7 +179,7 @@ python -m pytest tests/ -v
 
 Les tests qui nécessitent les données ou les index sont ignorés (`skipped`) s'ils sont absents. Le test de reranking télécharge environ 1 Go la première fois.
 
-**Résultat actuel (Partie 1) :** 43 tests passés. Ils couvrent :
+**Résultat actuel (Partie 1) :** 46 tests passés. Ils couvrent :
 
 - le nombre de lignes valides par split (9 804 / 1 214 / 1 233), les labels, les doublons de `claim_id` ;
 - l'absence de fuite (labels, `explanation`, `main_text`, `sources` retirés par défaut) ;
@@ -207,8 +207,8 @@ Les tests de génération et de vérification des citations seront ajoutés avec
 - **Couverture :** les 4 200 documents couvrent 515 identifiants de claims, soit environ 5 % du jeu.
 - **Identifiants orphelins :** 5 identifiants (`13890`, `18462`, `31214`, `37294`, `39553`) ont des documents mais aucun claim valide dans les splits. Ils sont à examiner.
 - **Documents de preuves :** 4 194 documents chargés sur 4 200 (6 fichiers vides écartés). Les textes sont des pages web brutes (menus et éléments de navigation inclus), sans titre ni URL séparés (`title` et `url` valent toujours `None`). Leur longueur est très inégale (médiane : 3 287 caractères, moyenne : 17 358, maximum : 14 588 037). 6 documents présentent des problèmes d'encodage (mojibake), non corrigés.
-- **Chunking :** découpage par fenêtres de mots (350 mots ≈ 500 tokens, chevauchement de 55 mots ≈ 75 tokens, approximation sans tokenizer), garde-fou de 2 500 caractères par chunk. Les documents de plus de 50 000 caractères sont tronqués (184 documents) ; ils produisent malgré tout 7 196 chunks, soit 32 % de l'index. Les paramètres sont dans `src/config.py`. Le texte des pages web n'est pas débarrassé de ses menus.
-- **Résultat du chunking :** 22 454 chunks (longueur moyenne : 2 044 caractères). 3 096 chunks (13,8 %) atteignent le garde-fou de 2 500 caractères, qui arrête alors la fenêtre avant les 350 mots.
+- **Chunking :** découpage par fenêtres de mots (350 mots ≈ 500 tokens, chevauchement de 55 mots ≈ 75 tokens, approximation sans tokenizer), garde-fou de 2 500 caractères par chunk. Les documents de plus de 50 000 caractères sont tronqués (184 documents) . Avant la correction du découpage, ces documents produisaient 7 196 chunks (32 % de l'index) ; leur part actuelle n'a pas été recalculée. Le chevauchement est réduit proportionnellement quand la fenêtre est arrêtée par le garde-fou de caractères. Les 346 documents qui ne sont que le message de page Twitter (`BOILERPLATE_MARKERS`) sont écartés avant le découpage.. Les paramètres sont dans `src/config.py`. Le texte des pages web n'est pas débarrassé de ses menus.
+- **Résultat du chunking :** 18 290 chunks (22 454 avant la correction du découpage et le filtrage des pages Twitter). La longueur moyenne et la part de chunks arrêtés par le garde-fou de 2 500 caractères n'ont pas été recalculées après la correction.
 - **Embeddings :** `BAAI/bge-small-en-v1.5` (384 dimensions, vecteurs normalisés). Préfixe de requête BGE pour les affirmations, aucun préfixe pour les passages. Les vecteurs sont stockés dans `data/processed/` (non versionné).
 
 ## Résultats et évaluation
@@ -219,10 +219,12 @@ Les tests de génération et de vérification des citations seront ajoutés avec
 
 Mesure : pour chaque claim de test ayant des documents (63), un chunk de son propre document figure-t-il dans le top 5 ? Cette mesure ne porte que sur l'index `full` (en `no_test`, le document propre est exclu par construction) et n'utilise aucun label. Commande : `python -m src.evaluation.retrieval_check`.
 
-| Configuration | Claims | Document source dans le top 5 | Rappel |
-|---|---:|---:|---:|
-| Hybride sans reranking | 63 | 41 | 65 % |
-| Hybride avec reranking | 63 | 39 | 62 % |
+| Configuration | Claims | Document source dans le top 5 | Rappel | Avant correction |
+|---|---:|---:|---:|---:|
+| Hybride sans reranking | 63 | 42 | 67 % | 41 (65 %) |
+| Hybride avec reranking | 63 | 38 | 60 % | 39 (62 %) |
+
+- La correction du découpage ne change pas le rappel de façon significative (±1 claim sur 63) ; son effet porte sur la propreté de l'index. Le claim `03835` échoue par construction : son seul document était le message Twitter, désormais écarté.
 
 - Vérification de l'exclusion `no_test` sur 20 claims : **0 fuite**.
 - Avec 63 claims, l'écart de 2 claims entre les deux configurations n'est pas significatif.
@@ -269,13 +271,13 @@ Les exemples défavorables seront présentés au même titre que les exemples fa
 - **Petit échantillon :** seuls 63 des 1 233 claims de test ont des documents. Les résultats du RAG seront bruités et peu de claims `unproven` sont présents.
 - **Classes déséquilibrées :** `unproven` ≈ 3 %. L'accuracy seule est trompeuse.
 - **Corpus non indépendant du benchmark :** les documents sont rattachés à des claims précis, y compris des claims de test, d'où la configuration `no_test`.
-- **Qualité des textes :** pages web brutes avec menus, documents tronqués à 50 000 caractères, quelques problèmes d'encodage. Sur 4 194 documents, 583 (13,9 %) font moins de 150 caractères ; 346 d'entre eux sont le même message de page Twitter (« JavaScript is disabled… »). Seul un échantillon de 8 documents courts a été lu. Ces documents ne sont pas filtrés et produisent des chunks sans valeur probante dans l'index.
-- **Anomalie de découpage :** 15 documents d'au moins 5 000 caractères produisent plus de 2 chunks pour 1 000 caractères (médiane générale : 0,54) et totalisent 3 847 chunks, soit 17,1 % de l'index. Cas extrême : `doc_36356_21`, un PDF converti sans espaces entre les mots, qui donne 896 chunks. Le garde-fou de 2 500 caractères coupe la fenêtre avant les 55 mots de chevauchement, et la règle `start = max(end - overlap_words, start + 1)` fait alors avancer le chunk d'un seul mot. Nous n'avons lu que le texte de ce document ; les 14 autres ont le même profil chiffré. Un chunk de ce document est remonté au rang 1 dans l'un des échecs examinés. Ce défaut n'est pas corrigé et son effet sur le rappel n'est pas mesuré.
+- **Qualité des textes :** pages web brutes avec menus, documents tronqués à 50 000 caractères, quelques problèmes d'encodage. Sur 4 194 documents, 583 (13,9 %) font moins de 150 caractères ; 346 d'entre eux sont le même message de page Twitter (« JavaScript is disabled… »). Seul un échantillon de 8 documents courts a été lu. Les 346 documents du message Twitter sont écartés avant le découpage ; les autres documents courts ne sont pas filtrés.
+- **Anomalie de découpage (corrigée) :** avant correction, 15 documents d'au moins 5 000 caractères produisaient plus de 2 chunks pour 1 000 caractères et totalisaient 3 847 chunks (17,1 % de l'index) ; cas extrême : `doc_36356_21`, un PDF converti sans espaces, 896 chunks. Cause : le garde-fou de 2 500 caractères coupait la fenêtre avant les 55 mots de chevauchement, et `start = max(end - overlap_words, start + 1)` faisait avancer le chunk d'un seul mot. Le chevauchement est maintenant proportionnel (`doc_36356_21` : 24 chunks). Nous n'avons lu que le texte de ce document.
 - **Doublons dans le top 5 :** une même page web peut être rattachée à plusieurs claims (observé sur un exemple, `doc_33375_04` et `doc_41808_49`), et les chunks ne sont pas dédoublonnés. Cet effet n'est pas mesuré à l'échelle du corpus.
 - **Anti-fuite :** aucune étiquette, `explanation`, `main_text` ni `sources` du dataset n'est envoyé au LLM. Les labels de test servent uniquement au calcul des métriques.
 - **Comparaison avec l'article :** les scores BERT, SciBERT et BioBERT (Table 4 de l'article) sont transcrits dans `results/paper_results.csv`, non réentraînés. La comparaison reste **indicative** : nos fichiers contiennent 12 251 claims valides (9 804 / 1 214 / 1 233) contre 11 832 dans l'article (9 466 / 1 183 / 1 183), et nous n'avons pas identifié l'origine de cet écart. De plus, la ligne « Total » de la Table 2 de l'article n'est pas cohérente avec la somme de ses lignes par site ; nous utilisons ces dernières.
 - **Vérificateur de citations :** c'est une aide, pas une preuve médicale.
-- **Ressources :** le reranker demande un téléchargement d'environ 1 Go et plusieurs Go de RAM libre ; le calcul des embeddings prend environ 1 h 15 sur CPU. L'API du LLM implique un coût et une dépendance externe.
+- **Ressources :** le reranker demande un téléchargement d'environ 1 Go et plusieurs Go de RAM libre ; le calcul des embeddings prend environ 45 min sur CPU. L'API du LLM implique un coût et une dépendance externe.
 
 ### Plan B
 
