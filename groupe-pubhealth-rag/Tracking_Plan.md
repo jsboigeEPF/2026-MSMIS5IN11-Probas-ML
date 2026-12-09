@@ -7,7 +7,7 @@ The project is divided into two parts, done **in parallel** by two people.
 Both parts are aligned only through section 12 of `Architecture.md`
 (interface contract) and the handoff log at the end of this file.
 
-**Owners:** Part 1 = Juliana PATINO GIRALDO, Part 2 = Caroline LIN.
+**Owners:** Part 1 = @julianapgir, Part 2 = @caro04lin.
 
 **Statuses:**
 - [ ] En attente
@@ -100,3 +100,4 @@ Add one line per entry, newest at the bottom. Types: `Available` (something is r
 | 2026-12-08 | Part 1 | Contract change | search() gains optional exclude_claim_ids (set of 5-digit claim IDs) for the no_test config; use get_test_claim_ids(). Backward compatible. rerank ignored until P1.8. |
 | 2026-12-08 | Part 1 | Available | P1.8 done: search(rerank=True) reranks the top 30 RRF candidates with BAAI/bge-reranker-base. Defaults in config.py (RERANK_ENABLED=False, FINAL_TOP_K=5). Raises RuntimeError if index missing. Reranker needs ~1 GB download and several GB of free RAM; scores are in 0-1 and not comparable with RRF scores. |
 | 2026-12-08 | Part 1 | Finding | P1.9 done: own-document recall in top 5 on the 63 test claims with docs (index full): 65% without rerank, 62% with rerank (difference not significant). no_test exclusion verified: 0 leaks. get_test_claim_ids() is in document_loader.py. |
+| 2026-12-09 | Part 1 | Finding | P1.3 reopened and fixed: chunk_text overlap now proportional to the real window size (documents without spaces gave up to 896 near-identical chunks); 346 Twitter boilerplate documents are skipped (config.BOILERPLATE_MARKERS). Index rebuilt: 18290 chunks (was 22454). chunk_ids and data/processed/ files changed; search() signature unchanged. To update: replace data/processed/chunks.jsonl and chunk_embeddings.npy with the new ones, delete storage/, then run build_index(). Own-document recall on the 63 claims (index full): 42/63 (66.7%) without rerank, 38/63 (60.3%) with rerank, before 41 and 39: not significant. Claim 03835 now fails by construction (its only document was the Twitter message). 46 tests pass. |
