@@ -59,7 +59,7 @@ Un patient diabétique de type 1 porte un capteur de glucose en continu. Le grou
 - **Extensions** : modèle non linéaire (filtre particulaire), effets patient hiérarchiques, alerte d'hypoglycémie avec coût asymétrique.
 - **Faisabilité** : tout est simulé, aucun accès à des données réelles. Plan B : filtre de Kalman analytique (NumPy) si l'inférence MCMC est trop lente.
 
-**CoursIA** : [PyMC-17-Kalman-Filter](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Kalman-Filter.ipynb) · [Infer-17-Kalman-Filter](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-17-Kalman-Filter.ipynb)
+**CoursIA** : [PyMC-16-Kalman-Filter](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb) · [Infer-16-Kalman-Filter](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter.ipynb)
 **Références** : [simglucose](https://github.com/jxx123/simglucose) · Man et al., *The UVA/PADOVA Type 1 Diabetes Simulator*, J. Diabetes Sci. Technol., 2014.
 
 ### A2 — Analyse de survie bayésienne hiérarchique multi-centres
@@ -71,7 +71,7 @@ Les durées de survie après un traitement varient d'un centre à l'autre. Le gr
 - **Extensions** : effets aléatoires par centre ou sous-groupe, modèle à risques compétitifs, sélection de modèle (LOO).
 - **Faisabilité** : jeux de quelques centaines de lignes, PyMC suffit sur CPU. Plan B : modèle exponentiel si la Weibull converge mal.
 
-**CoursIA** : [PyMC-19-Survival-Analysis](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-19-Survival-Analysis.ipynb) · [PyMC-12-Modeles-Hierarchiques](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Modeles-Hierarchiques.ipynb)
+**CoursIA** : [PyMC-18-Survival-Analysis](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb) · [PyMC-11-Modeles-Hierarchiques](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb)
 **Références** : [scikit-survival datasets](https://scikit-survival.readthedocs.io/en/stable/api/datasets.html) · Ibrahim, Chen & Sinha, *Bayesian Survival Analysis*, Springer, 2001.
 
 ### A3 — Agréger les avis de plusieurs radiologues : modèle de Dawid-Skene
@@ -83,7 +83,7 @@ Quand plusieurs radiologues notent la même lésion, ils ne sont pas d'accord. L
 - **Extensions** : difficulté propre à chaque cas, apprentissage actif (quel cas faire relire ?), annotateurs adverses.
 - **Faisabilité** : seules les annotations sont nécessaires, pas les images. Plan B : données synthétiques avec annotateurs de fiabilité connue, ce qui permet de vérifier la récupération des paramètres.
 
-**CoursIA** : [Infer-13-Crowdsourcing](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-13-Crowdsourcing.ipynb) · [PyMC-13-Crowdsourcing](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Crowdsourcing.ipynb)
+**CoursIA** : [Infer-12-Crowdsourcing](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing.ipynb) · [PyMC-12-Crowdsourcing](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb)
 **Références** : Dawid & Skene, *Maximum Likelihood Estimation of Observer Error-Rates*, JRSS C, 1979 · [pylidc](https://pylidc.github.io/).
 
 ### A4 — Détection bayésienne de ruptures dans les signaux physiologiques
@@ -95,7 +95,7 @@ Un signal physiologique (fréquence cardiaque, respiration) change brusquement d
 - **Extensions** : modèle hors ligne avec nombre de ruptures inconnu, signaux multivariés, coût des fausses alarmes.
 - **Faisabilité** : données téléchargeables via `wfdb`. Plan B : séries simulées à ruptures connues.
 
-**CoursIA** : [PyMC-18-Change-Point](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Change-Point.ipynb) · [Infer-18-Change-Point](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-18-Change-Point.ipynb)
+**CoursIA** : [PyMC-17-Change-Point](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb) · [Infer-17-Change-Point](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point.ipynb)
 **Références** : Adams & MacKay, *Bayesian Online Changepoint Detection*, arXiv:0710.3742, 2007 · [PhysioNet](https://physionet.org/).
 
 ### A5 — Méta-analyse bayésienne d'essais cliniques
@@ -107,7 +107,7 @@ Plusieurs essais testent le même traitement avec des résultats divergents. Le 
 - **Extensions** : biais de publication, méta-régression sur une covariable, méta-analyse en réseau de plusieurs traitements.
 - **Faisabilité** : petits jeux, sujet accessible. Plan B : modèle à effet fixe comme référence.
 
-**CoursIA** : [PyMC-12-Modeles-Hierarchiques](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Modeles-Hierarchiques.ipynb) · [PyMC-10-Model-Selection](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-10-Model-Selection.ipynb)
+**CoursIA** : [PyMC-11-Modeles-Hierarchiques](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb) · [PyMC-09-Model-Selection](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-09-Model-Selection.ipynb)
 **Références** : [metadat](https://wviechtb.github.io/metadat/) · Higgins, Thompson & Spiegelhalter, *A re-evaluation of random-effects meta-analysis*, JRSS A, 2009.
 
 ### A6 — Psychométrie bayésienne d'un questionnaire de santé (IRT)
@@ -119,7 +119,7 @@ Un questionnaire de dépistage de la dépression additionne des items, mais tous
 - **Extensions** : fonctionnement différentiel des items (DIF) entre sous-groupes, questionnaire adaptatif qui choisit l'item suivant.
 - **Faisabilité** : NHANES est téléchargeable librement (fichiers XPT). Plan B : modèle 2PL sur items dichotomisés.
 
-**CoursIA** : [PyMC-07-Skills-IRT](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-Skills-IRT.ipynb) · [Infer-7-Skills-IRT](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-7-Skills-IRT.ipynb)
+**CoursIA** : [PyMC-06-Skills-IRT](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb) · [Infer-06-Skills-IRT](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb)
 **Références** : [NHANES](https://wwwn.cdc.gov/nchs/nhanes/) · Samejima, *Estimation of latent ability using a response pattern of graded scores*, 1969.
 
 ---
@@ -135,7 +135,7 @@ Les patients traités ne sont pas comparables aux non-traités. Le groupe estime
 - **Extensions** : effets hétérogènes (EconML, *causal forests*), variable instrumentale, découverte de structure.
 - **Faisabilité** : DoWhy est mûr et bien documenté. Plan B : données semi-synthétiques à effet connu pour valider la méthode.
 
-**CoursIA** : [CausalBridges-02-Dowhy-Estimand-Intervention](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/Causal-Bridges/CausalBridges-02-Dowhy-Estimand-Intervention.ipynb) · [CausalBridges-05-Dowhy-Sensibilite-Confounder](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/Causal-Bridges/CausalBridges-05-Dowhy-Sensibilite-Confounder.ipynb) · [PyMC-05-Causal-Inference](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb)
+**CoursIA** : [Causalite-02-DoWhy-Estimand-Intervention-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Causalite/Causalite-02-DoWhy-Estimand-Intervention-Python.ipynb) · [Causalite-05-DoWhy-Sensibilite-Confondeur-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Causalite/Causalite-05-DoWhy-Sensibilite-Confondeur-Python.ipynb) · [PyMC-05-Causal-Inference](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb)
 **Références** : [DoWhy](https://www.pywhy.org/dowhy/) · Hernán & Robins, *Causal Inference: What If*, 2020 (en accès libre).
 
 ### B2 — Valeur de l'information d'un examen complémentaire
@@ -147,7 +147,7 @@ Faut-il prescrire un examen supplémentaire avant de décider d'un traitement ? 
 - **Extensions** : séquence de plusieurs examens, utilités en QALY, préférences du patient.
 - **Faisabilité** : modèle de petite taille, paramètres tirés de la littérature. Plan B : arbre de décision évalué à la main.
 
-**CoursIA** : [DecInfer-05-Decision-Networks](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Decision-Networks.ipynb) · [DecInfer-06-Value-Information](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Value-Information.ipynb) · [DecPyMC-5-Value-Information](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-5-Value-Information.ipynb)
+**CoursIA** : [DecInfer-04-Decision-Networks-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb) · [DecInfer-05-Value-Information-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb) · [DecPyMC-05-Value-Information-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb)
 **Références** : Kochenderfer et al., *Algorithms for Decision Making*, MIT Press, 2022 (bibliothèque du cours) · Pauker & Kassirer, *The threshold approach to clinical decision making*, NEJM, 1980.
 
 ### B3 — Essai clinique adaptatif par bandits
@@ -159,7 +159,7 @@ Dans un essai classique, la moitié des patients reçoit le traitement le moins 
 - **Extensions** : arrêt précoce bayésien, réponse retardée, dérive temporelle, cas réel rejoué (essai ECMO, controverse historique).
 - **Faisabilité** : simulation pure, peu de calcul. Plan B : deux bras seulement.
 
-**CoursIA** : [DecInfer-10-Thompson-Sampling](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-10-Thompson-Sampling.ipynb) · [RL-04-Bandits-Manchots](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb)
+**CoursIA** : [DecInfer-08-Thompson-Sampling](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb) · [RL-04-Bandits-Manchots](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb)
 **Références** : Villar, Bowden & Wason, *Multi-armed Bandit Models for the Optimal Design of Clinical Trials*, Statistical Science, 2015.
 
 ### B4 — Surveillance ou traitement ? Un POMDP de suivi thérapeutique
@@ -171,7 +171,7 @@ L'état réel d'une maladie n'est jamais observé directement, seulement à trav
 - **Extensions** : paramètres incertains (POMDP bayésien), apprentissage par renforcement, explication de la politique.
 - **Faisabilité** : le modèle doit rester petit. Plan B : MDP entièrement observable comme référence.
 
-**CoursIA** : [RL-11-POMDP-Croyances](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/RL/RL-11-POMDP-Croyances-Python.ipynb) · [DecInfer-08-Sequential](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Sequential.ipynb)
+**CoursIA** : [RL-11-POMDP-Croyances](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-Python.ipynb) · [DecInfer-07-Sequential](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb)
 **Références** : Steimle & Denton, *Markov Decision Processes for Screening and Treatment of Chronic Diseases*, 2017 · Kochenderfer et al., *Algorithms for Decision Making*, ch. 19-22.
 
 ### B5 — Équité et calibration d'un score de risque de réhospitalisation
@@ -183,7 +183,7 @@ Un score qui prédit la réhospitalisation peut être bien calibré en moyenne e
 - **Extensions** : lecture causale de l'équité (chemins de discrimination), incertitude bayésienne sur les métriques.
 - **Faisabilité** : 100 000 lignes tabulaires, CPU suffisant. Plan B : régression logistique seule.
 
-**CoursIA** : [CausalBridges-08-Causal-Fairness](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/Causal-Bridges/CausalBridges-08-Causal-Fairness.ipynb) · [ML-04-Evaluation-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-04-Evaluation-Python.ipynb)
+**CoursIA** : [Causalite-08-Equite-Causale-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Causalite/Causalite-08-Equite-Causale-Python.ipynb) · [ML-04-Evaluation-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-04-Evaluation-Python.ipynb)
 **Références** : [Diabetes 130-US hospitals](https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008) · Obermeyer et al., *Dissecting racial bias in an algorithm used to manage the health of populations*, Science, 2019.
 
 ---
@@ -211,7 +211,7 @@ Chaque prescripteur a intérêt à prescrire un antibiotique à large spectre, m
 - **Extensions** : apprentissage multi-agents, hôpitaux de tailles différentes, information imparfaite sur les prescriptions des autres.
 - **Faisabilité** : simulation simple. Plan B : jeu à deux joueurs avec résolution analytique.
 
-**CoursIA** : [GameTheory-06c-RepeatedGames-FolkTheorem](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-06c-RepeatedGames-FolkTheorem-Python.ipynb) · [GameTheory-17-MultiAgent-RL](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb)
+**CoursIA** : [GameTheory-06c-RepeatedGames-FolkTheorem](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Python.ipynb) · [GameTheory-17-MultiAgent-RL](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb)
 **Références** : Laxminarayan & Brown, *Economics of antibiotic resistance*, J. Environ. Econ. Manage., 2001 · Ostrom, *Governing the Commons*, 1990.
 
 ### C3 — Partager le coût d'un plateau technique mutualisé (jeux coopératifs)
@@ -223,7 +223,7 @@ Plusieurs hôpitaux achètent ensemble un équipement coûteux (IRM, robot chiru
 - **Extensions** : calcul approché de Shapley pour beaucoup de joueurs, coalitions contraintes par la géographie.
 - **Faisabilité** : énumération exacte jusqu'à environ 10 joueurs. Plan B : 3 joueurs avec calcul à la main pour valider le code.
 
-**CoursIA** : [GameTheory-15-CooperativeGames](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb) · [GameTheory-15f-Shapley-Groupes](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-15f-Shapley-Groupes-Python.ipynb)
+**CoursIA** : [GameTheory-15-CooperativeGames](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb) · [GameTheory-15f-Shapley-Groupes](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-15d-Shapley-Groupes-Python.ipynb)
 **Références** : Peleg & Sudhölter, *Introduction to the Theory of Cooperative Games*, 2007 · Osborne & Rubinstein, *A Course in Game Theory*, ch. 13-14 (bibliothèque du cours).
 
 ### C4 — Jeux de sécurité de Stackelberg pour les inspections sanitaires
@@ -247,7 +247,7 @@ Une autorité sanitaire dispose d'une information sur un risque (qualité de l'e
 - **Extensions** : récepteurs hétérogènes, perte de crédibilité dans un jeu répété, comparaison avec des récepteurs simulés par LLM.
 - **Faisabilité** : sujet théorique exigeant mais calculatoirement léger. Plan B : rester à deux états et deux actions.
 
-**CoursIA** : [GameTheory-17e-Bayesian-Persuasion](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17e-Bayesian-Persuasion-Python.ipynb) · [GameTheory-11-BayesianGames](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-11-BayesianGames-Python.ipynb)
+**CoursIA** : [GameTheory-17e-Bayesian-Persuasion](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-04-Bayesian-Persuasion-Python.ipynb) · [GameTheory-11-BayesianGames](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-11-BayesianGames-Python.ipynb)
 **Références** : Kamenica & Gentzkow, *Bayesian Persuasion*, American Economic Review, 2011.
 
 ### C6 — Antisélection et contrats d'assurance santé
@@ -259,7 +259,7 @@ Un assureur ne connaît pas le risque réel de ses clients ; les plus risqués s
 - **Extensions** : continuum de types, apprentissage du risque par l'assureur (données synthétiques), signaux volontaires (bilans de santé).
 - **Faisabilité** : modèle analytique et simulation. Plan B : se limiter au cas à deux types.
 
-**CoursIA** : [GameTheory-17b-Asymmetric-Information](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17b-Asymmetric-Information-Python.ipynb) · [GameTheory-16-MechanismDesign](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb)
+**CoursIA** : [GameTheory-17b-Asymmetric-Information](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb) · [GameTheory-16-MechanismDesign](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb)
 **Références** : Rothschild & Stiglitz, *Equilibrium in Competitive Insurance Markets*, QJE, 1976 · Einav & Finkelstein, *Selection in Insurance Markets*, JEP, 2011.
 
 ---
@@ -275,7 +275,7 @@ Un classifieur d'ECG doit savoir quand il ne sait pas. Le groupe entraîne un mo
 - **Extensions** : ensembles profonds, MC dropout, généralisation à un autre jeu d'ECG.
 - **Faisabilité** : 21 000 ECG, entraînement possible sur CPU en sous-échantillonnant à 100 Hz. Plan B : caractéristiques extraites + gradient boosting.
 
-**CoursIA** : [ML-04-Evaluation-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-04-Evaluation-Python.ipynb) · [DataScienceWithAgents/03-DeepLearning](https://github.com/jsboige/CoursIA/tree/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-DeepLearning)
+**CoursIA** : [ML-04-Evaluation-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-04-Evaluation-Python.ipynb) · [DataScienceWithAgents/03-DeepLearning](https://github.com/jsboige/CoursIA/tree/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning)
 **Références** : Wagner et al., *PTB-XL, a large publicly available electrocardiography dataset*, Scientific Data, 2020 · Guo et al., *On Calibration of Modern Neural Networks*, ICML, 2017.
 
 ### D2 — Stadification automatique du sommeil
@@ -287,7 +287,7 @@ Un spécialiste du sommeil découpe chaque nuit en époques de 30 s classées en
 - **Extensions** : modèle séquentiel profond, hypnogramme avec incertitude, généralisation entre sujets.
 - **Faisabilité** : chargement documenté dans `mne`. Plan B : un seul canal EEG et trois classes.
 
-**CoursIA** : [PyMC-14-Sequences](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Sequences.ipynb) · [ML-05-TimeSeries-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-Python.ipynb)
+**CoursIA** : [PyMC-13-Sequences](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb) · [ML-05-TimeSeries-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-Python.ipynb)
 **Références** : [Sleep-EDF](https://physionet.org/content/sleep-edfx/) · [Tutoriel MNE sleep staging](https://mne.tools/stable/auto_tutorials/clinical/60_sleep.html).
 
 ### D3 — Apprentissage fédéré entre hôpitaux simulés
@@ -299,7 +299,7 @@ Les hôpitaux ne peuvent pas centraliser leurs données. Le groupe simule plusie
 - **Extensions** : FedProx, confidentialité différentielle (compromis vie privée/utilité), hôpital malveillant.
 - **Faisabilité** : simulation sur une seule machine. Plan B : FedAvg codé à la main en NumPy sur régression logistique.
 
-**CoursIA** : [ML-03-Entrainement&AutoML-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-03-Entrainement%26AutoML-Python.ipynb) · [DataScienceWithAgents/02-ML-Cours](https://github.com/jsboige/CoursIA/tree/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours)
+**CoursIA** : [ML-03-Entrainement-AutoML-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-03-Entrainement-AutoML-Python.ipynb) · [DataScienceWithAgents/02-ML-Cours](https://github.com/jsboige/CoursIA/tree/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours)
 **Références** : McMahan et al., *Communication-Efficient Learning of Deep Networks from Decentralized Data*, AISTATS, 2017 · [Flower](https://flower.ai/).
 
 ### D4 — Robustesse au changement d'hôpital en imagerie médicale
@@ -311,7 +311,7 @@ Un modèle d'imagerie excellent dans un hôpital s'effondre souvent dans un autr
 - **Extensions** : détection de données hors distribution, cartes de saillance pour repérer les raccourcis.
 - **Faisabilité** : version réduite en petite résolution, entraînement court sur GPU modeste ou Colab. **Différenciation** : des projets de détection de cancer ont déjà été rendus ; ici, le verrou est la **généralisation inter-sites**, pas la performance de classification. Plan B : MedMNIST avec décalage artificiel.
 
-**CoursIA** : [DataScienceWithAgents/04-Vision](https://github.com/jsboige/CoursIA/tree/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision) · [ML-04b-ModelComparison-Validity-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-04b-ModelComparison-Validity-Python.ipynb)
+**CoursIA** : [DataScienceWithAgents/04-Vision](https://github.com/jsboige/CoursIA/tree/main/MyIA.AI.Notebooks/ML/Vision) · [ML-04b-ModelComparison-Validity-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-04b-ModelComparison-Validity-Python.ipynb)
 **Références** : Koh et al., *WILDS: A Benchmark of in-the-Wild Distribution Shifts*, ICML, 2021 · Geirhos et al., *Shortcut learning in deep neural networks*, Nature MI, 2020.
 
 ### D5 — Alerte précoce de sepsis en réanimation
@@ -341,7 +341,7 @@ Un patient décrit ses symptômes en langage naturel. Un LLM extrait des variabl
 - **Extensions** : question de clarification choisie par valeur de l'information, explication du raisonnement.
 - **Faisabilité** : périmètre volontairement étroit. Plan B : extraction par règles si le LLM n'est pas disponible. Le démonstrateur ne pose aucun diagnostic réel.
 
-**CoursIA** : [PyMC-04-Bayesian-Networks](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb) · [DecInfer-07-Expert-Systems](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Expert-Systems.ipynb) · [GenAI/CaseStudies/Medical-Chatbot](https://github.com/jsboige/CoursIA/tree/main/MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot)
+**CoursIA** : [PyMC-04-Bayesian-Networks](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb) · [DecInfer-06-Expert-Systems-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb) · [GenAI/CaseStudies/Medical-Chatbot](https://github.com/jsboige/CoursIA/tree/main/MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot)
 **Références** : [Synthea](https://synthetichealth.github.io/synthea/) · [pgmpy](https://pgmpy.org/).
 
 ### E2 — Vérification d'affirmations de santé avec citations
@@ -353,7 +353,7 @@ Les affirmations de santé circulent plus vite que leurs démentis. Le groupe co
 - **Extensions** : détection d'affirmations dans un texte long, calibration de la confiance, robustesse aux reformulations.
 - **Faisabilité** : jeu public de 11 800 affirmations. **Différenciation** : des détecteurs de fake news par classification (BERT) ont déjà été rendus ; ici, le verrou est la **justification par citations vérifiables** et l'abstention. Plan B : petit modèle d'inférence textuelle (NLI) sans génération.
 
-**CoursIA** : [GenAI](https://github.com/jsboige/CoursIA/tree/main/MyIA.AI.Notebooks/GenAI) (séries texte et RAG) · [SW-12-Python-GraphRAG](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-Python-GraphRAG.ipynb)
+**CoursIA** : [GenAI](https://github.com/jsboige/CoursIA/tree/main/MyIA.AI.Notebooks/GenAI) (séries texte et RAG) · [SW-12-GraphRAG-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb)
 **Références** : Kotonya & Toni, *Explainable Automated Fact-Checking for Public Health Claims*, EMNLP, 2020.
 
 ### E3 — Données de patients synthétiques : fidélité, utilité et confidentialité
@@ -381,7 +381,7 @@ Comprendre « certains » comme « pas tous », ou une hyperbole comme une exag�
 - **Extensions** : comparaison avec les interprétations d'un LLM, référence ambiguë dans un jeu de dialogue.
 - **Faisabilité** : modèles petits, inférence exacte possible. Plan B : énumération en NumPy sans Pyro.
 
-**CoursIA** : [Pyro_RSA_Hyperbole](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Applications/Pyro_RSA_Hyperbole.ipynb)
+**CoursIA** : [RSA-01-Rational-Speech-Act-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Applications/RSA-01-Rational-Speech-Act-Python.ipynb)
 **Références** : Goodman & Frank, *Pragmatic Language Interpretation as Probabilistic Inference*, Trends Cogn. Sci., 2016 · [problang.org](https://www.problang.org/).
 
 ### F2 — Jeux à champ moyen : évacuation d'une foule
