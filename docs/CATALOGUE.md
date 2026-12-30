@@ -59,7 +59,7 @@ Un patient diabétique de type 1 porte un capteur de glucose en continu. Le grou
 - **Extensions** : modèle non linéaire (filtre particulaire), effets patient hiérarchiques, alerte d'hypoglycémie avec coût asymétrique.
 - **Faisabilité** : tout est simulé, aucun accès à des données réelles. Plan B : filtre de Kalman analytique (NumPy) si l'inférence MCMC est trop lente.
 
-**CoursIA** : [PyMC-16-Kalman-Filter](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb) · [Infer-16-Kalman-Filter](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter.ipynb)
+**CoursIA** : [PyMC-16-Kalman-Filter-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter-Python.ipynb) · [Infer-16-Kalman-Filter-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter-CSharp.ipynb)
 **Références** : [simglucose](https://github.com/jxx123/simglucose) · Man et al., *The UVA/PADOVA Type 1 Diabetes Simulator*, J. Diabetes Sci. Technol., 2014.
 
 ### A2 — Analyse de survie bayésienne hiérarchique multi-centres
@@ -71,7 +71,7 @@ Les durées de survie après un traitement varient d'un centre à l'autre. Le gr
 - **Extensions** : effets aléatoires par centre ou sous-groupe, modèle à risques compétitifs, sélection de modèle (LOO).
 - **Faisabilité** : jeux de quelques centaines de lignes, PyMC suffit sur CPU. Plan B : modèle exponentiel si la Weibull converge mal.
 
-**CoursIA** : [PyMC-18-Survival-Analysis](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb) · [PyMC-11-Modeles-Hierarchiques](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb)
+**CoursIA** : [PyMC-18-Survival-Analysis-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis-Python.ipynb) · [PyMC-11-Modeles-Hierarchiques-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques-Python.ipynb)
 **Références** : [scikit-survival datasets](https://scikit-survival.readthedocs.io/en/stable/api/datasets.html) · Ibrahim, Chen & Sinha, *Bayesian Survival Analysis*, Springer, 2001.
 
 ### A3 — Agréger les avis de plusieurs radiologues : modèle de Dawid-Skene
@@ -83,7 +83,7 @@ Quand plusieurs radiologues notent la même lésion, ils ne sont pas d'accord. L
 - **Extensions** : difficulté propre à chaque cas, apprentissage actif (quel cas faire relire ?), annotateurs adverses.
 - **Faisabilité** : seules les annotations sont nécessaires, pas les images. Plan B : données synthétiques avec annotateurs de fiabilité connue, ce qui permet de vérifier la récupération des paramètres.
 
-**CoursIA** : [Infer-12-Crowdsourcing](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing.ipynb) · [PyMC-12-Crowdsourcing](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb)
+**CoursIA** : [Infer-12-Crowdsourcing-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb) · [PyMC-12-Crowdsourcing-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing-Python.ipynb)
 **Références** : Dawid & Skene, *Maximum Likelihood Estimation of Observer Error-Rates*, JRSS C, 1979 · [pylidc](https://pylidc.github.io/).
 
 ### A4 — Détection bayésienne de ruptures dans les signaux physiologiques
@@ -95,7 +95,7 @@ Un signal physiologique (fréquence cardiaque, respiration) change brusquement d
 - **Extensions** : modèle hors ligne avec nombre de ruptures inconnu, signaux multivariés, coût des fausses alarmes.
 - **Faisabilité** : données téléchargeables via `wfdb`. Plan B : séries simulées à ruptures connues.
 
-**CoursIA** : [PyMC-17-Change-Point](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb) · [Infer-17-Change-Point](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point.ipynb)
+**CoursIA** : [PyMC-17-Change-Point-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point-Python.ipynb) · [Infer-17-Change-Point-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point-CSharp.ipynb)
 **Références** : Adams & MacKay, *Bayesian Online Changepoint Detection*, arXiv:0710.3742, 2007 · [PhysioNet](https://physionet.org/).
 
 ### A5 — Méta-analyse bayésienne d'essais cliniques
@@ -107,7 +107,7 @@ Plusieurs essais testent le même traitement avec des résultats divergents. Le 
 - **Extensions** : biais de publication, méta-régression sur une covariable, méta-analyse en réseau de plusieurs traitements.
 - **Faisabilité** : petits jeux, sujet accessible. Plan B : modèle à effet fixe comme référence.
 
-**CoursIA** : [PyMC-11-Modeles-Hierarchiques](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb) · [PyMC-09-Model-Selection](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-09-Model-Selection.ipynb)
+**CoursIA** : [PyMC-11-Modeles-Hierarchiques-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques-Python.ipynb) · [PyMC-09-Model-Selection-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-09-Model-Selection-Python.ipynb)
 **Références** : [metadat](https://wviechtb.github.io/metadat/) · Higgins, Thompson & Spiegelhalter, *A re-evaluation of random-effects meta-analysis*, JRSS A, 2009.
 
 ### A6 — Psychométrie bayésienne d'un questionnaire de santé (IRT)
@@ -119,7 +119,7 @@ Un questionnaire de dépistage de la dépression additionne des items, mais tous
 - **Extensions** : fonctionnement différentiel des items (DIF) entre sous-groupes, questionnaire adaptatif qui choisit l'item suivant.
 - **Faisabilité** : NHANES est téléchargeable librement (fichiers XPT). Plan B : modèle 2PL sur items dichotomisés.
 
-**CoursIA** : [PyMC-06-Skills-IRT](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb) · [Infer-06-Skills-IRT](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb)
+**CoursIA** : [PyMC-06-Skills-IRT-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT-Python.ipynb) · [Infer-06-Skills-IRT-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT-CSharp.ipynb)
 **Références** : [NHANES](https://wwwn.cdc.gov/nchs/nhanes/) · Samejima, *Estimation of latent ability using a response pattern of graded scores*, 1969.
 
 ---
@@ -135,7 +135,7 @@ Les patients traités ne sont pas comparables aux non-traités. Le groupe estime
 - **Extensions** : effets hétérogènes (EconML, *causal forests*), variable instrumentale, découverte de structure.
 - **Faisabilité** : DoWhy est mûr et bien documenté. Plan B : données semi-synthétiques à effet connu pour valider la méthode.
 
-**CoursIA** : [Causalite-02-DoWhy-Estimand-Intervention-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Causalite/Causalite-02-DoWhy-Estimand-Intervention-Python.ipynb) · [Causalite-05-DoWhy-Sensibilite-Confondeur-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Causalite/Causalite-05-DoWhy-Sensibilite-Confondeur-Python.ipynb) · [PyMC-05-Causal-Inference](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb)
+**CoursIA** : [Causalite-02-DoWhy-Estimand-Intervention-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Causalite/Causalite-02-DoWhy-Estimand-Intervention-Python.ipynb) · [Causalite-05-DoWhy-Sensibilite-Confondeur-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Causalite/Causalite-05-DoWhy-Sensibilite-Confondeur-Python.ipynb) · [PyMC-05-Causal-Inference-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb)
 **Références** : [DoWhy](https://www.pywhy.org/dowhy/) · Hernán & Robins, *Causal Inference: What If*, 2020 (en accès libre).
 
 ### B2 — Valeur de l'information d'un examen complémentaire
@@ -159,7 +159,7 @@ Dans un essai classique, la moitié des patients reçoit le traitement le moins 
 - **Extensions** : arrêt précoce bayésien, réponse retardée, dérive temporelle, cas réel rejoué (essai ECMO, controverse historique).
 - **Faisabilité** : simulation pure, peu de calcul. Plan B : deux bras seulement.
 
-**CoursIA** : [DecInfer-08-Thompson-Sampling](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb) · [RL-04-Bandits-Manchots](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb)
+**CoursIA** : [DecInfer-08-Thompson-Sampling-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb) · [RL-04-Bandits-Manchots](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb)
 **Références** : Villar, Bowden & Wason, *Multi-armed Bandit Models for the Optimal Design of Clinical Trials*, Statistical Science, 2015.
 
 ### B4 — Surveillance ou traitement ? Un POMDP de suivi thérapeutique
@@ -171,7 +171,7 @@ L'état réel d'une maladie n'est jamais observé directement, seulement à trav
 - **Extensions** : paramètres incertains (POMDP bayésien), apprentissage par renforcement, explication de la politique.
 - **Faisabilité** : le modèle doit rester petit. Plan B : MDP entièrement observable comme référence.
 
-**CoursIA** : [RL-11-POMDP-Croyances](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-Python.ipynb) · [DecInfer-07-Sequential](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb)
+**CoursIA** : [RL-11-POMDP-Croyances](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-Python.ipynb) · [DecInfer-07-Sequential-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb)
 **Références** : Steimle & Denton, *Markov Decision Processes for Screening and Treatment of Chronic Diseases*, 2017 · Kochenderfer et al., *Algorithms for Decision Making*, ch. 19-22.
 
 ### B5 — Équité et calibration d'un score de risque de réhospitalisation
@@ -275,7 +275,7 @@ Un classifieur d'ECG doit savoir quand il ne sait pas. Le groupe entraîne un mo
 - **Extensions** : ensembles profonds, MC dropout, généralisation à un autre jeu d'ECG.
 - **Faisabilité** : 21 000 ECG, entraînement possible sur CPU en sous-échantillonnant à 100 Hz. Plan B : caractéristiques extraites + gradient boosting.
 
-**CoursIA** : [ML-04-Evaluation-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-04-Evaluation-Python.ipynb) · [DataScienceWithAgents/03-DeepLearning](https://github.com/jsboige/CoursIA/tree/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning)
+**CoursIA** : [ML-04-Evaluation-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-04-Evaluation-Python.ipynb) · [ML/ApprentissageProfond](https://github.com/jsboige/CoursIA/tree/main/MyIA.AI.Notebooks/ML/ApprentissageProfond)
 **Références** : Wagner et al., *PTB-XL, a large publicly available electrocardiography dataset*, Scientific Data, 2020 · Guo et al., *On Calibration of Modern Neural Networks*, ICML, 2017.
 
 ### D2 — Stadification automatique du sommeil
@@ -341,7 +341,7 @@ Un patient décrit ses symptômes en langage naturel. Un LLM extrait des variabl
 - **Extensions** : question de clarification choisie par valeur de l'information, explication du raisonnement.
 - **Faisabilité** : périmètre volontairement étroit. Plan B : extraction par règles si le LLM n'est pas disponible. Le démonstrateur ne pose aucun diagnostic réel.
 
-**CoursIA** : [PyMC-04-Bayesian-Networks](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb) · [DecInfer-06-Expert-Systems-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb) · [GenAI/CaseStudies/Medical-Chatbot](https://github.com/jsboige/CoursIA/tree/main/MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot)
+**CoursIA** : [PyMC-04-Bayesian-Networks-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb) · [DecInfer-06-Expert-Systems-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb) · [GenAI/CaseStudies/Medical-Chatbot](https://github.com/jsboige/CoursIA/tree/main/MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot)
 **Références** : [Synthea](https://synthetichealth.github.io/synthea/) · [pgmpy](https://pgmpy.org/).
 
 ### E2 — Vérification d'affirmations de santé avec citations
@@ -365,7 +365,7 @@ Les données synthétiques permettent de partager sans exposer les patients, à 
 - **Extensions** : générateur à confidentialité différentielle, génération par LLM, sous-groupes rares.
 - **Faisabilité** : bibliothèques `sdv` et `synthcity`. **Différenciation** : des GANs ont déjà été présentés ; ici, le verrou est l'**évaluation de la confidentialité** de données tabulaires. Plan B : un seul générateur et l'évaluation complète.
 
-**CoursIA** : [PyMC-04-Bayesian-Networks](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb) · [DataScienceWithAgents/02-ML-Cours](https://github.com/jsboige/CoursIA/tree/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours)
+**CoursIA** : [PyMC-04-Bayesian-Networks-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb) · [DataScienceWithAgents/02-ML-Cours](https://github.com/jsboige/CoursIA/tree/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours)
 **Références** : Jordon et al., *Synthetic Data — what, why and how?*, Royal Society/Alan Turing Institute, 2022 · [SDV](https://docs.sdv.dev/).
 
 ---
