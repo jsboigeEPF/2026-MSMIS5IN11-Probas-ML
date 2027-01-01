@@ -1,0 +1,9 @@
+{
+  "experiment": "E5",
+  "model": "deepseek/deepseek-v4.1-flash",
+  "n_claims": 10,
+  "accuracy": 0.1,
+  "macro_f1": 0.08333333333333333,
+  "citation_support_rate": 1.0,
+  "abstention_rate": 0.9
+}
