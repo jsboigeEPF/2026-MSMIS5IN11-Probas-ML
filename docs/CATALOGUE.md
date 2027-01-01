@@ -159,7 +159,7 @@ Dans un essai classique, la moitié des patients reçoit le traitement le moins 
 - **Extensions** : arrêt précoce bayésien, réponse retardée, dérive temporelle, cas réel rejoué (essai ECMO, controverse historique).
 - **Faisabilité** : simulation pure, peu de calcul. Plan B : deux bras seulement.
 
-**CoursIA** : [DecInfer-08-Thompson-Sampling-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb) · [RL-04-Bandits-Manchots](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb)
+**CoursIA** : [DecInfer-07c-Thompson-Sampling-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07c-Thompson-Sampling-CSharp.ipynb) · [RL-04-Bandits-Manchots](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb)
 **Références** : Villar, Bowden & Wason, *Multi-armed Bandit Models for the Optimal Design of Clinical Trials*, Statistical Science, 2015.
 
 ### B4 — Surveillance ou traitement ? Un POMDP de suivi thérapeutique
